@@ -1,0 +1,15 @@
+{
+  "anchor": "482893e995602fabf169aa27fb5a1ca811d980b1",
+  "slack": {
+    "build": 0.03,
+    "build after a change": 0.03,
+    "check": 0.03,
+    "memory of a build": 0.02
+  },
+  "most": {
+    "build": 1.0,
+    "build after a change": 1.0,
+    "check": 1.0,
+    "memory of a build": 1.0
+  }
+}

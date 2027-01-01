@@ -1,0 +1,40 @@
+# Whether a pull request weakens what it is judged by. This runs as the base has it, so that a change of the guard does not
+# judge itself. It reads the commits of the pull request and runs nothing of them: it may write here.
+name: Guard
+on:
+  pull_request_target:
+    branches: [staging]
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: guard-${{ github.event.pull_request.number }}
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMBER: ${{ github.event.pull_request.number }}
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+      ISSUE: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      # An approval is for what the owner saw.
+      - if: github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'owner-approved')
+        run: gh api -X DELETE "$ISSUE/labels/owner-approved" > /dev/null
+      - run: |
+          git fetch --quiet origin "refs/pull/$NUMBER/head"
+          options=()
+          if gh api "$ISSUE/labels" --jq '.[].name' | grep -qx owner-approved; then
+            who=$(gh api --paginate "$ISSUE/events" --jq '.[] | select(.event == "labeled" and .label.name == "owner-approved") | .actor.login' | tail -1)
+            if [ "$who" = "$OWNER" ]; then options+=(--approved); else echo "the label is from $who, not from the owner"; fi
+          fi
+          python3 tools/ci/guard.py "$BASE" "$HEAD" "${options[@]}"

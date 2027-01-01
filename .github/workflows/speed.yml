@@ -1,4 +1,4 @@
-# ftlr of a pull request against that of its base, in turns on one machine.
+# ftlr of a pull request against that of its base, and against an old version that stays the same, in turns on one machine.
 name: Speed
 on:
   pull_request:
@@ -24,6 +24,10 @@ jobs:
           git worktree add --quiet ../base HEAD^1
           cargo build --release --locked --bins -p cargo-ftlr
           (cd ../base && cargo build --release --locked --bins -p cargo-ftlr)
+          anchor=$(jq -r .anchor tools/ci/speed.json)
+          git fetch --quiet --depth 1 origin "$anchor"
+          git worktree add --quiet ../anchor "$anchor"
+          (cd ../anchor && cargo build --release --locked --bins -p cargo-ftlr)
       - run: |
           tools/ci/project.sh "$RUNNER_TEMP/project"
-          python3 tools/ci/speed.py "$RUNNER_TEMP/project" ../base/target/release target/release
+          python3 tools/ci/speed.py "$RUNNER_TEMP/project" ../base/target/release target/release --anchor ../anchor/target/release

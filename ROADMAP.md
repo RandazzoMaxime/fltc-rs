@@ -68,7 +68,7 @@ crates.
 
 - **Documentation**: correct [docs/README-ftlr.md](docs/README-ftlr.md), which still describes ftlr without borrow checking or warnings.
 - **File size**: a limit on lines that CI enforces. The largest file has 4,300.
-- **Speed**: a measurement in each PR, so that a slowdown is seen.
+- **Speed**: a measurement in each PR, against the base and against an old version, so that small slowdowns are seen together.
 - **Ties with [ftlr](https://github.com/netrondev/ftlr)**: offer it the fixes that are of general use.
 
 ## Out of scope

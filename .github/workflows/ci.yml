@@ -24,7 +24,7 @@ jobs:
       - run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
       - run: cargo fmt --check
       - run: cargo clippy --release --locked --all-targets -- -D warnings
-      - run: python3 -m unittest discover tools/ecosystem
+      - run: python3 -m unittest discover tools/ecosystem && python3 -m unittest discover tools/ci
 
   linux:
     name: linux (${{ matrix.os }}, ${{ matrix.rust }})
@@ -48,6 +48,18 @@ jobs:
       # What people install, on a package that is not in the tests.
       - run: cargo install --locked --profile dist --path crates/cargo-ftlr
       - run: tools/ci/hello.sh
+
+  # ftlr compiles itself, and all tests are of what comes out. What that compiles works, too.
+  self:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.101 --profile minimal && rustup default 1.101
+      - run: cargo build --release --locked --bins -p cargo-ftlr
+      - run: python3 tools/ci/self.py
 
   # Programs for Windows, made on Linux and run on a real Windows.
   windows-gnu:
@@ -81,7 +93,7 @@ jobs:
 
   all:
     if: always()
-    needs: [lint, linux, windows-gnu, windows-msvc, port]
+    needs: [lint, linux, self, windows-gnu, windows-msvc, port]
     runs-on: ubuntu-latest
     steps:
       - env:
