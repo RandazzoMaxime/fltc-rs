@@ -124,7 +124,8 @@ pub fn note_time(what: std::fmt::Arguments) {
     if let Some(p) = std::env::var_os("FTLR_TIMES")
         && let Ok(mut f) = std::fs::File::options().append(true).create(true).open(p)
     {
-        let _ = std::io::Write::write_fmt(&mut f, format_args!("{what}\n"));
+        // At once, as others write there, too.
+        let _ = std::io::Write::write_all(&mut f, format!("{what}\n").as_bytes());
     }
 }
 pub fn told<T>(what: &str, name: &str, step: impl FnOnce() -> T) -> T {
