@@ -452,6 +452,13 @@ unsafe impl GlobalAlloc for Alloc {
                     self.dealloc(p, l);
                     return q;
                 }
+                // Some kernels refuse it where the old place is more than one mapping to them, and the new one is gone by
+                // then: the same as `take` makes stands for it. What was there is still in the old place.
+                // `MAP_PRIVATE | MAP_FIXED | MAP_ANONYMOUS | MAP_NORESERVE`
+                if mmap(q, n, 3, 0x4032, -1, 0) != q {
+                    return null_mut();
+                }
+                madvise(q, n, 14);
             }
             if !q.is_null() {
                 std::ptr::copy_nonoverlapping(p, q, l.size().min(size));
