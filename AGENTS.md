@@ -22,7 +22,7 @@ Start from `staging`, and make each PR one to `staging`. `main` is what is publi
 ## What is not done
 
 - Weakening a check to make it pass: removing a test or a project, lowering `tools/ecosystem/expected.json` or `tools/ci/port.json`, adding an
-  exception without its reason. Ask the maintainer for a step back that is wanted.
+  exception without its reason. `Guard` finds it, and only the owner gives the label `owner-approved`. Ask for a step back that is wanted.
 - Making a program wrong, or hiding an error, to go faster: in the slightest doubt, a build after a change does everything again.
 - Recognizing a project by its name in the compiler.
 - Merging your own work, pushing to `main` or `staging`, opening a PR to `main`, raising the version, unless the maintainer asked

@@ -4,8 +4,9 @@ Everything runs on GitHub's free machines. Each check also runs locally, with th
 
 | Workflow | When | What it tells |
 |---|---|---|
-| `CI` | each PR to `staging` | format, clippy, tests on Linux; programs run on a real Windows; progress of the port to Mac and Windows |
-| `Speed` | PR to `staging` that touches the compiler | the speed against that of the base, in turns on the same machine |
+| `CI` | each PR to `staging` | format, clippy, tests on Linux; **ftlr compiled by itself**, with the same tests; programs run on a real Windows; progress of the port to Mac and Windows |
+| `Speed` | PR to `staging` that touches the compiler | the speed and memory against the base, and against an old version that stays the same |
+| `Guard` | each PR to `staging` | whether the PR weakens what it is judged by |
 | `Ecosystem` | by hand, or label `ecosystem` on a PR | the **score**: real open source projects, built and tested with rustc and with ftlr |
 | `Nightly` | every day at 4 in the morning (Paris) on `staging`, started by `Daily`, or by hand | `CI`, `Ecosystem`, and random changes; in the morning a failure opens or adds to a `nightly` issue |
 | `Release` | PR from `staging` to `main`, then the merge; by hand to rehearse | all of `Nightly`, then the package and its installation on three systems; after the merge, the version is published |
@@ -44,7 +45,23 @@ Details: [tools/ecosystem/README.md](../tools/ecosystem/README.md). The referenc
     tools/ci/project.sh /tmp/project
     python3 tools/ci/speed.py /tmp/project OLD NEW            # two directories with cargo-ftlr and ftlr
 
-Two runs of the same compiler already differ by 10 to 15 % on a shared machine: the alarm is at 25 %.
+Two runs of the same compiler differ on a shared machine, so versions take turns on one, and the alarm against the base is at 25 %. Small steps
+back would pass one by one: `tools/ci/speed.json` names an old version, the anchor, and how much of its time and memory ftlr may take at most.
+`--anchor DIR --accept` lowers that when ftlr is clearly better; it never goes up without the owner.
+
+## What guards the checks
+
+Who improves the compiler is not to change how it is judged. `Guard` fails when a PR
+
+- expects less in `expected.json`, `port.json` or `speed.json`, or takes out or sets up differently a project of the bench;
+- takes out or ignores a test, makes one assert less, or takes lines out of a test program;
+- changes a workflow, a tool that judges, or `AGENTS.md`.
+
+What only adds or improves passes. For the rest, the owner reads the PR and gives it the label `owner-approved`; a new commit takes the label away.
+`Guard` runs as the base has it, and only reads the PR. `tools/ci/guard.py BASE HEAD` says the same locally.
+
+It cannot tell who uses an account: **an agent that works under the owner's account can give the label itself.** Give it an account of its own, with
+write access and without the right to change settings.
 
 ## Publishing a version
 
@@ -63,7 +80,7 @@ The package is optimized with a profile of its own work, and comes with its lice
 To be done once, by the owner:
 
 - *Settings → Rules*, one rule per branch, each with its target branch:
-  - `staging`: require a PR, and the check `all`, with branches up to date before merging;
+  - `staging`: require a PR, and the checks `all` and `guard`, with branches up to date before merging;
   - `main`: require a PR, and the check `ready`; allow merge commits only.
 - *Settings → Rules*, on `v*` tags: block updates and deletions. Do not restrict their creation, or the release cannot make them.
 - *Settings → Environments → release*: with yourself as a reviewer, each publication waits for your approval. Without one, it is automatic.
