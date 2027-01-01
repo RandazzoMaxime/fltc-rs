@@ -58,9 +58,11 @@ jobs:
           merge-multiple: true
       - env:
           SHARDS: ${{ needs.projects.result }}
+          PROJECTS: ${{ inputs.projects }}
         run: |
-          code=0
-          python3 tools/ecosystem.py report results --markdown score.md || code=$?
+          code=0 options=(--markdown score.md)
+          [ -n "$PROJECTS" ] || options+=(--complete)
+          python3 tools/ecosystem.py report results "${options[@]}" || code=$?
           cat score.md >> "$GITHUB_STEP_SUMMARY"
           [ "$SHARDS" = success ] || { echo "some projects were not run to the end" >&2; code=1; }
           exit $code
