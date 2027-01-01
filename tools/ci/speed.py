@@ -39,11 +39,13 @@ def changed(main, n):
 
 def rounds(args, who, work):
     took = {(w, k): [] for w in who for k in WHAT}
+    # With these ftlr keeps nothing for the next build, as nobody would use it.
+    outside = {k: v for k, v in os.environ.items() if k not in ("CI", "TF_BUILD")}
     for n in range(args.rounds + 1):
         # Another one is first each time.
         names = list(who)
         for w in names[n % len(names) :] + names[: n % len(names)]:
-            env = {**os.environ, "FTLR_HOME": f"{work}/{w}/home", "CARGO_TARGET_DIR": f"{work}/{w}/target", "FTLR_WAIT": "1"}
+            env = {**outside, "FTLR_HOME": f"{work}/{w}/home", "CARGO_TARGET_DIR": f"{work}/{w}/target", "FTLR_WAIT": "1"}
             shutil.rmtree(env["CARGO_TARGET_DIR"], ignore_errors=True)
             ftlr = str(pathlib.Path(who[w]).resolve() / "cargo-ftlr")
             one = {}

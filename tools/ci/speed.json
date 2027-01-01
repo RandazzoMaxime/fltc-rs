@@ -1,6 +1,6 @@
 {
   "anchor": "482893e995602fabf169aa27fb5a1ca811d980b1",
-  "slack": 0.1,
+  "slack": 0.05,
   "most": {
     "build": 1.0,
     "build after a change": 1.0,

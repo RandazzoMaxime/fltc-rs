@@ -59,7 +59,7 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install 1.101 --profile minimal && rustup default 1.101
       - run: cargo build --release --locked --bins -p cargo-ftlr
-      - run: tools/ci/self.sh
+      - run: python3 tools/ci/self.py
 
   # Programs for Windows, made on Linux and run on a real Windows.
   windows-gnu:
