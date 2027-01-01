@@ -27,12 +27,17 @@ jobs:
       - run: python3 -m unittest discover -s tools -p 'test_*.py'
 
   linux:
-    runs-on: ubuntu-latest
+    name: linux (${{ matrix.os }}, ${{ matrix.rust }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        rust: ["1.101", stable]
+        # The older one has another kernel, too, which moves memory differently.
+        include:
+          - { os: ubuntu-22.04, rust: "1.101" }
+          - { os: ubuntu-24.04, rust: "1.101" }
+          - { os: ubuntu-latest, rust: stable }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
