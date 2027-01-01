@@ -87,7 +87,7 @@ def main():
     p.add_argument("--accept", action="store_true")
     p.add_argument("--main", default="crates/core/main.rs", help="the root of the program, below PACKAGE")
     p.add_argument("--rounds", type=int, default=10)
-    p.add_argument("--most", type=float, default=25)
+    p.add_argument("--most", type=float, default=10)
     args = p.parse_args()
     args.main = pathlib.Path(args.package, args.main)
     subprocess.run(["cargo", "fetch", "--locked"], cwd=args.package, check=True)

@@ -45,8 +45,8 @@ Details: [tools/ecosystem/README.md](../tools/ecosystem/README.md). The referenc
     tools/ci/project.sh /tmp/project
     python3 tools/ci/speed.py /tmp/project OLD NEW            # two directories with cargo-ftlr and ftlr
 
-Versions take turns on one machine, as machines differ. The same compiler then agrees with itself within 1 % for builds and 5 % for `check`.
-The alarm against the base is at 25 %. Small steps back would pass one by one: `tools/ci/speed.json` names an old version, the anchor, and how
+Versions take turns on one machine, as machines differ, and what is short is repeated. The same compiler then agreed with itself within 2 % in
+nine runs. The alarm against the base is at 10 %. Small steps back would pass one by one: `tools/ci/speed.json` names an old version, the anchor, and how
 much of its time and memory ftlr may take at most. `--anchor DIR --accept` lowers that when ftlr is clearly better; it never goes up without
 the owner.
 
