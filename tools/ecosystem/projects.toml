@@ -1,0 +1,431 @@
+# Les projets du banc d'essai. Format : voir README.md.
+# `rev` est un commit précis ; les Cargo.lock qui manquent aux dépôts sont dans locks/.
+[[project]]
+name = "itoa"
+repo = "https://github.com/dtolnay/itoa"
+rev = "9339ca99a43c550b5ee36e2afe524d1c90413461"  # 1.0.19
+size = "small"
+smoke = { file = "itoa.rs", runs = [[]] }
+edit = { file = "src/lib.rs", after = "pub fn format<I: Integer>", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "memchr"
+repo = "https://github.com/BurntSushi/memchr"
+rev = "9a179612d1a534ccd33546b9b21b44cc4ab3dfa6"  # 2.8.4
+size = "small"
+smoke = { file = "memchr.rs", runs = [[]] }
+edit = { file = "src/memchr.rs", after = "pub fn memchr(needle: u8", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "semver"
+repo = "https://github.com/dtolnay/semver"
+rev = "7625c7aa3f0e8ba21e099d1765bcebcb72aa8816"  # 1.0.28
+size = "small"
+smoke = { file = "semver.rs", runs = [[]] }
+edit = { file = "src/eval.rs", after = "pub(crate) fn matches_req(", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "bytemuck"
+repo = "https://github.com/Lokathor/bytemuck"
+rev = "f363643e951a7ac9e4b9921de982f2b0918902e3"  # v1.25.2
+size = "small"
+features = ["extern_crate_alloc", "min_const_generics"]
+smoke = { file = "bytemuck.rs", runs = [[]] }
+edit = { file = "src/lib.rs", after = "pub fn bytes_of<T: NoUninit>", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "hashbrown"
+repo = "https://github.com/rust-lang/hashbrown"
+rev = "838464314d0fac9e797c9dc1da99e5a4c07c54ae"  # v0.17.2
+size = "medium"
+smoke = { file = "hashbrown.rs", runs = [[]] }
+edit = { file = "src/map.rs", after = "pub fn entry(&mut self, key: K)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "itertools"
+repo = "https://github.com/rust-itertools/itertools"
+rev = "ec8cc6696eaf22977547f38942f46098715de6ff"  # v0.16.1
+size = "medium"
+smoke = { file = "itertools.rs", runs = [[]] }
+edit = { file = "src/lib.rs", after = "fn join(&mut self, sep: &str)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "smallvec"
+repo = "https://github.com/servo/rust-smallvec"
+rev = "59ce58f0ef559380fdb4c46c8a24fde027c9988f"  # v1.16.8
+size = "small"
+smoke = { file = "smallvec.rs", runs = [[]] }
+edit = { file = "src/lib.rs", after = "pub fn insert(&mut self, index: usize, element: A::Item)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "bytes"
+repo = "https://github.com/tokio-rs/bytes"
+rev = "67edc2b999d669eb4f471aff576e213dbcb58871"  # v1.12.2
+size = "small"
+smoke = { file = "bytes.rs", runs = [[]] }
+edit = { file = "src/bytes.rs", after = "pub fn split_off(&mut self, at: usize)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "log"
+repo = "https://github.com/rust-lang/log"
+rev = "a46450ba763280c29d35b53aa8ad0ff1fc1d78d0"  # v0.4.35
+size = "small"
+features = ["std"]
+smoke = { file = "log.rs", runs = [[]] }
+edit = { file = "src/lib.rs", after = "pub fn set_max_level(level: LevelFilter)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "anyhow"
+repo = "https://github.com/dtolnay/anyhow"
+rev = "afa14354e1a6647c554e766c80c212d8c4448006"  # 1.0.106
+size = "small"
+smoke = { file = "anyhow.rs", runs = [[]] }
+edit = { file = "src/error.rs", after = "unsafe fn construct<E>(", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "thiserror"
+repo = "https://github.com/dtolnay/thiserror"
+rev = "1698c8cd0b4bc6e0fecc97b12470dac3711f72a0"  # 2.0.30
+size = "medium"
+skip = [{ test = "ui", exact = true, reason = "trybuild : compare les messages d'un autre compilateur" }]
+smoke = { file = "thiserror.rs", runs = [[]] }
+edit = { file = "impl/src/expand.rs", after = "pub fn derive(input: &DeriveInput)" }
+
+[[project]]
+name = "async-trait"
+repo = "https://github.com/dtolnay/async-trait"
+rev = "0a876de6c5c2fb81d86e7a26090142ab4fbeeb5e"  # 0.1.96
+size = "small"
+skip = [{ test = "ui", exact = true, reason = "trybuild : compare les messages d'un autre compilateur" }]
+smoke = { file = "async-trait.rs", runs = [[]] }
+edit = { file = "src/expand.rs", after = "pub fn expand(input: &mut Item, is_local: bool)" }
+
+[[project]]
+name = "serde"
+repo = "https://github.com/serde-rs/serde"
+rev = "0233d417233589e5429d6235cacdb93d738d543a"  # v1.0.230
+size = "medium"
+packages = ["serde", "serde_test_suite"]
+features = ["serde/derive"]
+skip = [{ test = "ui", exact = true, reason = "trybuild : compare les messages d'un autre compilateur" }]
+smoke = { file = "serde.rs", runs = [[]], package = "serde", dir = "serde" }
+edit = { file = "serde_derive/src/de.rs", after = "pub fn expand_derive_deserialize(" }
+
+[[project]]
+name = "serde-json"
+repo = "https://github.com/serde-rs/json"
+rev = "82d8261fa536e6a7866d4dd524dd1b92545f4495"  # v1.0.158
+size = "medium"
+skip = [{ test = "ui", exact = true, reason = "trybuild : compare les messages d'un autre compilateur" }]
+smoke = { file = "serde-json.rs", runs = [[]] }
+edit = { file = "src/de.rs", after = "pub fn from_str<'a, T>(s: &'a str)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "syn"
+repo = "https://github.com/dtolnay/syn"
+rev = "0b8f36e14fad6126c9ae96b24eb3bcc5eb9f3609"  # 3.0.15
+size = "medium"
+features = ["full", "extra-traits"]
+targets = ["--lib", "--test", "test_expr", "--test", "test_item", "--test", "test_ty", "--test", "test_generics"]
+note = "les autres tests de syn téléchargent les sources de rustc"
+smoke = { file = "syn.rs", runs = [[]] }
+edit = { file = "src/lib.rs", after = "pub fn parse_file(mut content: &str)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+packages = ["syn"]
+
+[[project]]
+name = "regex"
+repo = "https://github.com/rust-lang/regex"
+rev = "4226f214c56e584304520adb9080bcc4c792390e"  # 1.13.2
+size = "large"
+smoke = { file = "regex.rs", runs = [[]] }
+edit = { file = "src/regex/string.rs", after = "pub fn replace_all<'h, R: Replacer>(", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "rayon"
+repo = "https://github.com/rayon-rs/rayon"
+rev = "c9ced185ae3508246a9eb70c8407a1199bb1b77f"  # v1.12.0
+size = "medium"
+packages = ["rayon", "rayon-core"]
+smoke = { file = "rayon.rs", runs = [[]], package = "rayon" }
+edit = { file = "rayon-core/src/join/mod.rs", after = "pub fn join<A, B, RA, RB>(oper_a: A, oper_b: B)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "tokio"
+repo = "https://github.com/tokio-rs/tokio"
+rev = "72d242f2e21b021a3a2abeac0d60b11acc009e1d"  # tokio-1.55.1
+size = "large"
+packages = ["tokio"]
+features = ["full"]
+smoke = { file = "tokio.rs", runs = [[]], dir = "tokio", package = "tokio" }
+edit = { file = "tokio/src/task/spawn.rs", after = "pub fn spawn<F>(future: F) -> JoinHandle<F::Output>", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "crossbeam"
+repo = "https://github.com/crossbeam-rs/crossbeam"
+rev = "2920c984290229ab4e0ca0452ef09e48a82063f3"  # crossbeam-0.8.5
+size = "medium"
+smoke = { file = "crossbeam.rs", runs = [[]] }
+edit = { file = "crossbeam-utils/src/thread.rs", after = "pub fn scope<'env, F, R>(f: F)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "parking-lot"
+repo = "https://github.com/Amanieu/parking_lot"
+rev = "1a5c3dd5c328b574234082e3ae4d8de078090d87"  # parking_lot-v0.13.0
+size = "small"
+smoke = { file = "parking-lot.rs", runs = [[]] }
+edit = { file = "lock_api/src/mutex.rs", after = "pub fn lock(&self) -> MutexGuard<'_, R, T>", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "clap"
+repo = "https://github.com/clap-rs/clap"
+rev = "54fac10c7b2287eed9eff478105f86dc69aaf0a4"  # v4.6.10
+size = "large"
+skip = [{ test = "ui_tests", reason = "compare des sorties de programmes construits par trycmd" }]
+smoke = { file = "clap.rs", runs = [[]] }
+edit = { file = "clap_builder/src/builder/command.rs", after = "pub fn try_get_matches_from<I, T>(", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "rand"
+repo = "https://github.com/rust-random/rand"
+rev = "27ff4cb7ced3122a1f677fc248c1a07e59ddc8cd"  # 0.10.1
+size = "small"
+smoke = { file = "rand.rs", runs = [[]] }
+edit = { file = "src/rngs/std.rs", after = "fn from_seed(seed: Self::Seed) -> Self", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "chrono"
+repo = "https://github.com/chronotope/chrono"
+rev = "170338250e836976a211e64728ec956e45e78a39"  # v0.4.45
+size = "medium"
+smoke = { file = "chrono.rs", runs = [[]] }
+edit = { file = "src/datetime/mod.rs", after = "pub fn to_rfc3339(&self)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "ndarray"
+repo = "https://github.com/rust-ndarray/ndarray"
+rev = "66dc0e16a5323408102a8f7c1e5b70183f1a3634"  # 0.17.1
+size = "medium"
+smoke = { file = "ndarray.rs", runs = [[]] }
+edit = { file = "src/numeric/impl_numeric.rs", after = "pub fn sum_axis(&self, axis: Axis)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "nalgebra"
+repo = "https://github.com/dimforge/nalgebra"
+rev = "5f927f6c821d0ced07a0e086e5f37251cab2a8c3"  # v0.35.0
+size = "large"
+smoke = { file = "nalgebra.rs", runs = [[]] }
+edit = { file = "src/linalg/lu.rs", after = "pub fn solve<R2: Dim, C2: Dim, S2>(", insert = "let _ = core::hint::black_box(0xec0u32);" }
+skip = [{ test = "trybuild", reason = "trybuild : compare les messages d'un autre compilateur" }]
+
+[[project]]
+name = "toml"
+repo = "https://github.com/toml-rs/toml"
+rev = "4e78d0dd506df435fd16f08224f5d4d746c79b25"  # v0.25.22
+size = "medium"
+packages = ["toml"]
+smoke = { file = "toml.rs", runs = [[]], dir = "crates/toml", package = "toml" }
+edit = { file = "crates/toml/src/de/mod.rs", after = "pub fn from_str<'de, T>(s: &'de str)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "winnow"
+repo = "https://github.com/winnow-rs/winnow"
+rev = "21b3ab2535a675768a170a851efda83253b9eb21"  # v1.0.5
+size = "small"
+smoke = { file = "winnow.rs", runs = [[]] }
+edit = { file = "src/combinator/sequence.rs", after = "pub fn delimited<", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "pest"
+repo = "https://github.com/pest-parser/pest"
+rev = "03e6e143181f349edae53c0d3b914de30c13a5be"  # v2.9.7
+size = "medium"
+packages = ["pest", "pest_derive", "pest_generator", "pest_meta"]
+smoke = { file = "pest.rs", runs = [[]], dir = "derive", package = "pest_derive" }
+edit = { file = "pest/src/parser_state.rs", after = "pub fn state<'i, R: RuleType, F>(", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "logos"
+repo = "https://github.com/maciejhirsz/logos"
+rev = "1235c888aca150b8ff2a9aa1978d65bc5dadd592"  # v0.16.2
+size = "medium"
+smoke = { file = "logos.rs", runs = [[]] }
+edit = { file = "logos-codegen/src/lib.rs", after = "pub fn generate(input: TokenStream) -> TokenStream", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "rhai"
+repo = "https://github.com/rhaiscript/rhai"
+rev = "a9137ce53036c61c572e0a2c14c9d0423fc514df"  # v1.28.1
+size = "large"
+smoke = { file = "rhai.rs", runs = [[]] }
+edit = { file = "src/api/eval.rs", after = "pub fn eval<T: Variant + Clone>(&self, script: &str)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "image"
+repo = "https://github.com/image-rs/image"
+rev = "76e57184f22772dad1138e96954e57945406b15e"  # v0.25.10
+size = "large"
+smoke = { file = "image.rs", runs = [[]] }
+edit = { file = "src/imageops/sample.rs", after = "pub fn blur<I: GenericImageView>(", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "tiny-skia"
+repo = "https://github.com/linebender/tiny-skia"
+rev = "e48b9027762d33731e60e40eb17eaa4f583b0185"  # v0.12.0
+size = "small"
+smoke = { file = "tiny-skia.rs", runs = [[]] }
+edit = { file = "src/pixmap.rs", after = "pub fn new(width: u32, height: u32) -> Option<Self>", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "resvg"
+repo = "https://github.com/linebender/resvg"
+rev = "b923c756ac3fbbbac9d456a1485bdd8158438b7f"  # v0.51.0
+size = "large"
+packages = ["resvg", "usvg"]
+smoke = { bin = "resvg", package = "resvg", runs = [["--version"]] }
+edit = { file = "crates/resvg/src/main.rs", after = "fn process() -> Result<(), String>", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "flate2"
+repo = "https://github.com/rust-lang/flate2-rs"
+rev = "276a1738d93312383925dcd51b61f09aa1e15c94"  # v1.2.0
+size = "small"
+smoke = { file = "flate2.rs", runs = [[]] }
+edit = { file = "src/gz/write.rs", after = "pub fn finish(mut self) -> io::Result<W> {\n        self.try_finish", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "zstd"
+repo = "https://github.com/gyscos/zstd-rs"
+rev = "6a8ecdfd1976fd433f789e263f257440f790d89f"  # zstd-sys-2.2.1
+size = "medium"
+smoke = { file = "zstd.rs", runs = [[]] }
+edit = { file = "src/stream/functions.rs", after = "pub fn encode_all<R: io::Read>(source: R, level: i32)" }
+submodules = true
+
+[[project]]
+name = "rusqlite"
+repo = "https://github.com/rusqlite/rusqlite"
+rev = "2bf39cdd95c32d5eb83dd98acda531ac9acbd1b4"  # v0.44.0
+size = "large"
+features = ["bundled"]
+smoke = { file = "rusqlite.rs", runs = [[]] }
+edit = { file = "src/lib.rs", after = "pub fn execute_batch(&self, sql: &str)" }
+
+[[project]]
+name = "hyper"
+repo = "https://github.com/hyperium/hyper"
+rev = "16ac4b5f42b0933d95ae9782c635d5d4c7173afc"  # v1.13.1
+size = "medium"
+features = ["full"]
+smoke = { file = "hyper.rs", runs = [[]] }
+edit = { file = "src/server/conn/http1.rs", after = "pub fn serve_connection<I, S>(&self, io: I, service: S)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "axum"
+repo = "https://github.com/tokio-rs/axum"
+rev = "c59208c86fded335cd85e388030ad59347b0e5ae"  # axum-v0.8.9
+size = "large"
+packages = ["axum"]
+smoke = { file = "axum.rs", runs = [[]], dir = "axum", package = "axum" }
+edit = { file = "axum/src/routing/mod.rs", after = "pub fn route(self, path: &str, method_router: MethodRouter<S>)" }
+
+[[project]]
+name = "heapless"
+repo = "https://github.com/rust-embedded/heapless"
+rev = "ca95c4beaf7340d678acefe44817e87547a9b8b4"  # v0.9.3
+size = "small"
+smoke = { file = "heapless.rs", runs = [[]] }
+edit = { file = "src/vec/mod.rs", after = "pub fn push(&mut self, item: T) -> Result<(), T>", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "url"
+repo = "https://github.com/servo/rust-url"
+rev = "ad1c66cbff6e318393d872641e30589ff9687b9c"  # v2.5.9
+size = "small"
+packages = ["url"]
+smoke = { file = "url.rs", runs = [[]], dir = "url", package = "url" }
+edit = { file = "url/src/lib.rs", after = "pub fn join(&self, input: &str)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "ripgrep"
+repo = "https://github.com/BurntSushi/ripgrep"
+rev = "669cb4c755db20b26c3af3d923c042ae224c7496"  # 16.0.0
+size = "medium"
+packages = ["ripgrep", "grep", "globset", "ignore"]
+smoke = { bin = "rg", package = "ripgrep", runs = [["--no-config", "--sort=path", "-c", "fn ", "crates/core"], ["--no-config", "--sort=path", "-n", "-g", "*.toml", "version", "."], ["--no-config", "--nope"]] }
+edit = { file = "crates/core/main.rs", after = "fn run(result: crate::flags::ParseResult<HiArgs>)" }
+
+[[project]]
+name = "fd"
+repo = "https://github.com/sharkdp/fd"
+rev = "b2a287b3993768e0ec52f0852916917f23fb2a38"  # v10.5.2
+size = "medium"
+smoke = { bin = "fd", runs = [["-j1", "-e", "rs", ".", "src"], ["--version"]] }
+edit = { file = "src/main.rs", after = "fn run() -> Result<ExitCode>" }
+
+[[project]]
+name = "bat"
+repo = "https://github.com/sharkdp/bat"
+rev = "a1a7917e6bdceb8ba0563254b339935df914c9db"  # v0.27.0
+size = "large"
+smoke = { bin = "bat", runs = [["--no-config", "--color=always", "--paging=never", "--theme=ansi", "--style=numbers", "src/bin/bat/main.rs"], ["--version"]] }
+edit = { file = "src/bin/bat/main.rs", after = "fn run() -> Result<bool>" }
+
+[[project]]
+name = "hyperfine"
+repo = "https://github.com/sharkdp/hyperfine"
+rev = "b33755fe1fca8bcc1f182c773ca3ab040bfe517d"  # v2.0.0
+size = "medium"
+smoke = { bin = "hyperfine", runs = [["--version"], ["--help"], ["--nope"]] }
+edit = { file = "src/main.rs", after = "fn run() -> Result<()>" }
+
+[[project]]
+name = "just"
+repo = "https://github.com/casey/just"
+rev = "debd90f78f42da6b74bfd405435ed4c9fe5d84dd"  # 1.60.0
+size = "medium"
+smoke = { bin = "just", runs = [["--justfile", "justfile", "--dump"], ["--justfile", "justfile", "--summary"], ["--evaluate", "--justfile", "justfile"]] }
+edit = { file = "src/run.rs", after = "pub fn run(" }
+
+[[project]]
+name = "tokei"
+repo = "https://github.com/XAMPPRocky/tokei"
+rev = "c14f744716272fadeb27a74443cdffa0af35f82f"  # v15.0.0
+size = "medium"
+smoke = { bin = "tokei", runs = [["src"], ["--version"]] }
+edit = { file = "src/main.rs", after = "fn main() -> Result<(), Box<dyn Error>>" }
+
+[[project]]
+name = "starship"
+repo = "https://github.com/starship/starship"
+rev = "0403b337f33fd8c73a4528ff58fb1f2b2ebaa02b"  # v1.28.1
+size = "large"
+smoke = { bin = "starship", runs = [["preset", "--list"], ["--help"]] }
+edit = { file = "src/main.rs", after = "fn main() {" }
+
+[[project]]
+name = "sd"
+repo = "https://github.com/chmln/sd"
+rev = "4a7b216552d64134c0fa17a59b9d557d89019f0f"  # v1.1.0
+size = "small"
+packages = ["sd", "sd-cli"]
+smoke = { bin = "sd", package = "sd-cli", runs = [["-p", "fn (\\w+)", "FN $1", "sd-cli/src/main.rs"], ["--help"]] }
+edit = { file = "sd-cli/src/main.rs", after = "fn try_main() -> Result<()>" }
+
+[[project]]
+name = "ruff-parser"
+repo = "https://github.com/astral-sh/ruff"
+rev = "9c57bfb5156c57d704518ceee4fbbc39545a5ace"  # 0.17.8
+size = "large"
+packages = ["ruff_python_parser"]
+smoke = { file = "ruff_python_parser.rs", runs = [[]], dir = "crates/ruff_python_parser", package = "ruff_python_parser" }
+edit = { file = "crates/ruff_python_parser/src/lib.rs", after = "pub fn parse_module(source: &str)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "naga"
+repo = "https://github.com/gfx-rs/wgpu"
+rev = "c1581b33f57e9fa48a2fa9dcaa2f7d367abd4951"  # v31.0.1
+size = "large"
+packages = ["naga"]
+features = ["naga/wgsl-in", "naga/wgsl-out"]
+smoke = { file = "naga.rs", runs = [[]], dir = "naga", package = "naga" }
+edit = { file = "naga/src/front/wgsl/mod.rs", after = "pub fn parse_str(source: &str)", insert = "let _ = core::hint::black_box(0xec0u32);" }
