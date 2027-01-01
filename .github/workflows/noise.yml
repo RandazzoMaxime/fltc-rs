@@ -1,0 +1,22 @@
+name: Noise
+on:
+  push:
+    branches: [ci/noise]
+permissions:
+  contents: read
+jobs:
+  noise:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.101 --profile minimal && rustup default 1.101
+      - run: cargo build --release --locked --bins -p cargo-ftlr
+      - run: |
+          tools/ci/project.sh "$RUNNER_TEMP/project"
+          python3 tools/ci/speed.py "$RUNNER_TEMP/project" target/release target/release --anchor target/release
