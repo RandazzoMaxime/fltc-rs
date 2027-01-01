@@ -1,0 +1,28 @@
+# ftlr of a pull request against that of its base, in turns on one machine.
+name: Speed
+on:
+  pull_request:
+    paths: ["crates/**", "runtime/**", "Cargo.lock", "Cargo.toml"]
+permissions:
+  contents: read
+concurrency:
+  group: speed-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - run: rustup toolchain install 1.101 --profile minimal && rustup default 1.101
+      # What is checked out is the merge, whose first parent is the base.
+      - run: |
+          git worktree add --quiet ../base HEAD^1
+          cargo build --release --locked --bins -p cargo-ftlr
+          (cd ../base && cargo build --release --locked --bins -p cargo-ftlr)
+      - run: |
+          tools/ci/project.sh "$RUNNER_TEMP/project"
+          python3 tools/ci/speed.py "$RUNNER_TEMP/project" ../base/target/release target/release

@@ -10,7 +10,8 @@ Les chiffres visés sont des cibles, pas des promesses. « Aujourd'hui » renvoi
 ### 1. Confiance
 
 - [ ] Essayer sur un vrai Windows : app complète, paniques à travers du C++, `.exe` encore ouvert pendant un build.
-- [ ] Construire chaque nuit une cinquantaine de projets open source connus, lancer leurs tests, et comparer à rustc.
+- [x] Construire chaque nuit une cinquantaine de projets open source connus, lancer leurs tests, et comparer à rustc : 230 niveaux sur 250 au
+  01.01.2027 ([docs/ci.md](docs/ci.md)).
 
 **Fini quand** 95 % de ces projets passent et que chaque échec a son ticket.
 

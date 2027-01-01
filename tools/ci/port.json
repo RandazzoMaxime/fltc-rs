@@ -1,0 +1,19 @@
+{
+  "darwin arm64": {
+    "ftl-syntax": "test",
+    "ftl-alloc": "test",
+    "ftl-ir": "test",
+    "ftl-opt": "test",
+    "ftl-x64": "link",
+    "ftl-expand": "check",
+    "ftl-resolve": "check",
+    "ftl-types": "check",
+    "ftl-lower": "test",
+    "ftl-check": "test",
+    "ftl-lint": "test",
+    "cargo-ftlr": "check"
+  },
+  "windows amd64": {
+    "ftl-syntax": "test"
+  }
+}

@@ -1,0 +1,552 @@
+{
+ "schema": 1,
+ "toolchain": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+ "projects": {
+  "anyhow": {
+   "rev": "afa14354e1a6647c554e766c80c212d8c4448006",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 89
+  },
+  "async-trait": {
+   "rev": "0a876de6c5c2fb81d86e7a26090142ab4fbeeb5e",
+   "levels": {
+    "build": "pass",
+    "check": "fail",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 7
+  },
+  "axum": {
+   "rev": "c59208c86fded335cd85e388030ad59347b0e5ae",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 317
+  },
+  "bat": {
+   "rev": "a1a7917e6bdceb8ba0563254b339935df914c9db",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 519
+  },
+  "bytemuck": {
+   "rev": "f363643e951a7ac9e4b9921de982f2b0918902e3",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 53
+  },
+  "bytes": {
+   "rev": "67edc2b999d669eb4f471aff576e213dbcb58871",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 1094
+  },
+  "chrono": {
+   "rev": "170338250e836976a211e64728ec956e45e78a39",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 293
+  },
+  "clap": {
+   "rev": "54fac10c7b2287eed9eff478105f86dc69aaf0a4",
+   "levels": {
+    "build": "flaky",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 944
+  },
+  "crossbeam": {
+   "rev": "2920c984290229ab4e0ca0452ef09e48a82063f3",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 7
+  },
+  "fd": {
+   "rev": "b2a287b3993768e0ec52f0852916917f23fb2a38",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 290
+  },
+  "flate2": {
+   "rev": "276a1738d93312383925dcd51b61f09aa1e15c94",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 111
+  },
+  "hashbrown": {
+   "rev": "838464314d0fac9e797c9dc1da99e5a4c07c54ae",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 122
+  },
+  "heapless": {
+   "rev": "ca95c4beaf7340d678acefe44817e87547a9b8b4",
+   "levels": {
+    "build": "fail",
+    "check": "fail",
+    "smoke": "pass",
+    "test": "fail",
+    "edit": "pass"
+   }
+  },
+  "hyper": {
+   "rev": "16ac4b5f42b0933d95ae9782c635d5d4c7173afc",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 338
+  },
+  "hyperfine": {
+   "rev": "b33755fe1fca8bcc1f182c773ca3ab040bfe517d",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 136
+  },
+  "image": {
+   "rev": "76e57184f22772dad1138e96954e57945406b15e",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "fail",
+    "edit": "pass"
+   },
+   "tests_passed": 323
+  },
+  "itertools": {
+   "rev": "ec8cc6696eaf22977547f38942f46098715de6ff",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 468
+  },
+  "itoa": {
+   "rev": "9339ca99a43c550b5ee36e2afe524d1c90413461",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 13
+  },
+  "just": {
+   "rev": "debd90f78f42da6b74bfd405435ed4c9fe5d84dd",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 2593
+  },
+  "log": {
+   "rev": "a46450ba763280c29d35b53aa8ad0ff1fc1d78d0",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 36
+  },
+  "logos": {
+   "rev": "1235c888aca150b8ff2a9aa1978d65bc5dadd592",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 1
+  },
+  "memchr": {
+   "rev": "9a179612d1a534ccd33546b9b21b44cc4ab3dfa6",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 143
+  },
+  "naga": {
+   "rev": "c1581b33f57e9fa48a2fa9dcaa2f7d367abd4951",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 415
+  },
+  "nalgebra": {
+   "rev": "5f927f6c821d0ced07a0e086e5f37251cab2a8c3",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 220
+  },
+  "ndarray": {
+   "rev": "66dc0e16a5323408102a8f7c1e5b70183f1a3634",
+   "levels": {
+    "build": "fail",
+    "check": "fail",
+    "smoke": "pass",
+    "test": "fail",
+    "edit": "pass"
+   }
+  },
+  "parking-lot": {
+   "rev": "1a5c3dd5c328b574234082e3ae4d8de078090d87",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 103
+  },
+  "pest": {
+   "rev": "03e6e143181f349edae53c0d3b914de30c13a5be",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 458
+  },
+  "rand": {
+   "rev": "27ff4cb7ced3122a1f677fc248c1a07e59ddc8cd",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 100
+  },
+  "rayon": {
+   "rev": "c9ced185ae3508246a9eb70c8407a1199bb1b77f",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 467
+  },
+  "regex": {
+   "rev": "4226f214c56e584304520adb9080bcc4c792390e",
+   "levels": {
+    "build": "fail",
+    "check": "fail",
+    "smoke": "pass",
+    "test": "fail",
+    "edit": "pass"
+   }
+  },
+  "resvg": {
+   "rev": "b923c756ac3fbbbac9d456a1485bdd8158438b7f",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 1908
+  },
+  "rhai": {
+   "rev": "a9137ce53036c61c572e0a2c14c9d0423fc514df",
+   "levels": {
+    "build": "fail",
+    "check": "fail",
+    "smoke": "pass",
+    "test": "fail",
+    "edit": "pass"
+   }
+  },
+  "ripgrep": {
+   "rev": "669cb4c755db20b26c3af3d923c042ae224c7496",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 1084
+  },
+  "ruff-parser": {
+   "rev": "9c57bfb5156c57d704518ceee4fbbc39545a5ace",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 818
+  },
+  "rusqlite": {
+   "rev": "2bf39cdd95c32d5eb83dd98acda531ac9acbd1b4",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 182
+  },
+  "sd": {
+   "rev": "4a7b216552d64134c0fa17a59b9d557d89019f0f",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 50
+  },
+  "semver": {
+   "rev": "7625c7aa3f0e8ba21e099d1765bcebcb72aa8816",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 39
+  },
+  "serde": {
+   "rev": "0233d417233589e5429d6235cacdb93d738d543a",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 427
+  },
+  "serde-json": {
+   "rev": "82d8261fa536e6a7866d4dd524dd1b92545f4495",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 157
+  },
+  "smallvec": {
+   "rev": "59ce58f0ef559380fdb4c46c8a24fde027c9988f",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 72
+  },
+  "starship": {
+   "rev": "0403b337f33fd8c73a4528ff58fb1f2b2ebaa02b",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "fail",
+    "edit": "pass"
+   },
+   "tests_passed": 57
+  },
+  "syn": {
+   "rev": "0b8f36e14fad6126c9ae96b24eb3bcc5eb9f3609",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 164
+  },
+  "thiserror": {
+   "rev": "1698c8cd0b4bc6e0fecc97b12470dac3711f72a0",
+   "levels": {
+    "build": "fail",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "fail",
+    "edit": "pass"
+   }
+  },
+  "tiny-skia": {
+   "rev": "e48b9027762d33731e60e40eb17eaa4f583b0185",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 220
+  },
+  "tokei": {
+   "rev": "c14f744716272fadeb27a74443cdffa0af35f82f",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 231
+  },
+  "tokio": {
+   "rev": "72d242f2e21b021a3a2abeac0d60b11acc009e1d",
+   "levels": {
+    "build": "pass",
+    "check": "fail",
+    "smoke": "pass",
+    "test": "fail",
+    "edit": "pass"
+   },
+   "tests_passed": 1856
+  },
+  "toml": {
+   "rev": "4e78d0dd506df435fd16f08224f5d4d746c79b25",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 1446
+  },
+  "url": {
+   "rev": "ad1c66cbff6e318393d872641e30589ff9687b9c",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 74
+  },
+  "winnow": {
+   "rev": "21b3ab2535a675768a170a851efda83253b9eb21",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 320
+  },
+  "zstd": {
+   "rev": "6a8ecdfd1976fd433f789e263f257440f790d89f",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 104
+  }
+ },
+ "worse": []
+}

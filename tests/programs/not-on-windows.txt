@@ -1,0 +1,5 @@
+# Programs of src/bin that cannot say the same under Windows with ftlr and with rustc: name, target or *, and why.
+assembly * its assembly reads the registers of System V, with rustc as well
+overflow_in_the_library * paths of the library have `\` where the toolchain was built on Windows
+variable_arguments * ftlr has no functions with `...` for Windows
+traits_and_enums x86_64-pc-windows-msvc it calls `printf`, which is only inline there: rustc cannot link it
