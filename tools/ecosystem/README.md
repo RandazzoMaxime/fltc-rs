@@ -1,74 +1,75 @@
-# Banc d'essai sur des projets open source
+# The ecosystem bench: real open source projects
 
-`tools/ecosystem.py` construit des projets connus avec ftlr et compare chaque étape à rustc. Il donne un score, qui ne doit que monter.
+`tools/ecosystem.py` builds well-known projects with ftlr and compares each step with rustc. It gives a score, which should only go up.
 
-## Lancer
+## Running it
 
-`cargo-ftlr` (à jour), `cargo` et `rustc` viennent du `PATH`. Linux x86-64, Python 3.11, `git`, un compilateur C et les bibliothèques que
-demandent les projets.
+`cargo-ftlr` (up to date), `cargo` and `rustc` come from `PATH`. Linux x86-64, Python 3.11, `git`, a C compiler and the libraries that the
+projects ask for.
 
-    tools/ecosystem.py list                          # les projets
-    tools/ecosystem.py run ripgrep                   # un projet ; sans nom, tous
-    tools/ecosystem.py run --shard 2/6               # un lot sur six (les lots commencent à 1)
-    tools/ecosystem.py report target/ecosystem --markdown rapport.md
+    tools/ecosystem.py list                          # the projects
+    tools/ecosystem.py run ripgrep                   # one project; without a name, all of them
+    tools/ecosystem.py run --shard 2/6               # one shard of six (shards start at 1)
+    tools/ecosystem.py report target/ecosystem --markdown report.md
 
-`run` écrit dans `--out` (par défaut `target/ecosystem`) et travaille dans `--work` (par défaut `$TMPDIR/ftlr-ecosystem-UID`), qui ne
-doit pas être sous un projet Cargo. Les sources et les builds d'un projet sont effacés après lui, sauf avec `--keep`. Le code de retour est 2
-si un projet n'a pas pu être préparé (réseau, dépôt).
+`run` writes to `--out` (`target/ecosystem` by default) and works in `--work` (`$TMPDIR/ftlr-ecosystem-UID` by default), which must not be
+below a Cargo project. The sources and builds of a project are deleted after it, except with `--keep`. The exit code is 2 if a project could
+not be prepared (network, repository).
 
-## Lire le score
+## Reading the score
 
-Cinq niveaux par projet, indépendants :
+Five levels per project, each on its own:
 
-| Niveau | Réussi si |
+| Level | Passes if |
 |---|---|
-| `check` | `cargo ftlr check` (tests compris) accepte ce que `cargo check` accepte |
-| `build` | programmes et tests se construisent |
-| `smoke` | un petit programme donne la même sortie et le même code qu'avec rustc |
-| `test` | chaque test qui passe avec rustc passe, sous le même nom |
-| `edit` | après une modification d'un corps de fonction, puis après retour en arrière : même résultat |
+| `check` | `cargo ftlr check` (tests included) accepts what `cargo check` accepts |
+| `build` | programs and tests build |
+| `smoke` | a small program gives the same output and the same exit code as with rustc |
+| `test` | each test that passes with rustc passes, under the same name |
+| `edit` | after a change in a function body, and after taking it back: the same result |
 
-Score = niveaux réussis / niveaux jugés. `–` (sauté) et `⊘` (rustc échoue aussi) ne comptent pas. Un test qui change de verdict au second
-passage est noté instable et ne compte pas. Un niveau qui échoue est rejoué une fois, depuis zéro pour ftlr : s'il passe alors, il est
-noté 🎲. C'est une faute de ftlr, groupée avec les autres : elle ne compte pas comme réussie, mais n'est pas une
-régression. Les temps et la mémoire sont indicatifs : machine partagée, un seul passage.
+Score = levels passed / levels judged. `–` (skipped) and `⊘` (rustc fails too) do not count. A test whose verdict changes in a second run is
+unstable and does not count. A level that fails is run once more, from nothing for ftlr: if it passes then, it is marked 🎲. That is a fault
+of ftlr, grouped with the others: it does not count as passed, but is no regression. Times and memory are only a hint: a shared machine, a
+single run.
 
-`report` compare à [expected.json](expected.json) et sort avec le code 1 sur une **régression** (un niveau attendu réussi qui échoue).
-`--complete` échoue aussi s'il manque des projets. Les progrès s'enregistrent par :
+`report` compares with [expected.json](expected.json) and exits with 1 on a **regression** (a level expected to pass that fails).
+`--complete` also fails if projects are missing. Progress is written down by:
 
     tools/ecosystem.py accept target/ecosystem
 
-Un recul n'est enregistré qu'avec `--allow-worse "raison"`, écrite dans `expected.json`.
+A step back is only written down with `--allow-worse "reason"`, which is kept in `expected.json`. One lucky run is not progress: for a level
+that was unstable, look at several runs first.
 
-## Rejouer un échec
+## Replaying a failure
 
-Le rapport groupe les échecs par première erreur : corriger d'abord le groupe qui touche le plus de projets. Pour chaque échec,
-`results/NOM.json` donne `error`, `excerpt`, `log` (journal complet dans `logs/`) et `replay`, la commande exacte :
+The report groups failures by their first error: fix the group that touches the most projects first. For each failure, `results/NAME.json`
+gives `error`, `excerpt`, `log` (the complete log in `logs/`) and `replay`, the exact command:
 
-    tools/ecosystem.py run NOM --keep --work /tmp/w
-    cd /tmp/w/NOM/src && CARGO_HOME=../../cargo-home CARGO_TARGET_DIR=../target FTLR_HOME=../ftlr-home \
+    tools/ecosystem.py run NAME --keep --work /tmp/w
+    cd /tmp/w/NAME/src && CARGO_HOME=../../cargo-home CARGO_TARGET_DIR=../target FTLR_HOME=../ftlr-home \
       CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 cargo ftlr test ...
 
-## Ajouter un projet
+## Adding a project
 
-Une entrée dans [projects.toml](projects.toml) :
+An entry in [projects.toml](projects.toml):
 
-- `name`, `repo`, `rev` (SHA complet, l'étiquette en commentaire), `size` (`small`, `medium`, `large`, pour répartir les lots) ;
-- au besoin `packages`, `features`, `no_default_features`, `targets` (par défaut `["--tests"]`), `env`, `timeout`, `submodules` ;
-- `skip = [{ test = "motif", reason = "pourquoi" }]` : réseau, heure, droits de root, trybuild. Jamais parce que ftlr échoue ;
-- `smoke` : `{ bin = "x", runs = [["--version"]] }`, ou `{ file = "x.rs", runs = [[]] }` pour une bibliothèque (le fichier de `smoke/`
-  devient un exemple du paquet ; `package` et `dir` désignent un membre d'un workspace) ;
-- `edit = { file = "...", after = "signature", insert = "..." }` : la ligne est ajoutée au début du corps qui suit le repère, unique
-  dans le fichier. Par défaut `eprintln!("eco-edit");` ; dans une crate `no_std`, mettre
+- `name`, `repo`, `rev` (complete SHA, the tag in a comment), `size` (`small`, `medium`, `large`, to balance the shards);
+- where needed `packages`, `features`, `no_default_features`, `targets` (`["--tests"]` by default), `env`, `timeout`, `submodules`;
+- `skip = [{ test = "pattern", reason = "why" }]`: network, time of day, root rights, trybuild. Never because ftlr fails;
+- `smoke`: `{ bin = "x", runs = [["--version"]] }`, or `{ file = "x.rs", runs = [[]] }` for a library (the file in `smoke/` becomes an
+  example of the package; `package` and `dir` name a member of a workspace);
+- `edit = { file = "...", after = "signature", insert = "..." }`: the line is added at the start of the body that follows the marker, which is
+  there only once in the file. By default `eprintln!("eco-edit");`; in a `no_std` crate, use
   `insert = "let _ = core::hint::black_box(0xec0u32);"`.
 
-Si le dépôt n'a pas de `Cargo.lock`, en figer un dans `locks/NOM.lock` (`cargo generate-lockfile`). Puis `run NOM` : aucun niveau ne doit
-être `⊘`, et `accept` enregistre son état.
+If the repository has no `Cargo.lock`, fix one in `locks/NAME.lock` (`cargo generate-lockfile`). Then `run NAME`: no level should be `⊘`, and
+`accept` writes its state down.
 
-## Sécurité
+## Safety
 
-Ce banc exécute du code de tiers. Les projets ne reçoivent qu'une liste courte de variables d'environnement, jamais un secret, et leur `HOME`,
-leur cache Cargo et leurs fichiers temporaires sont dans `--work`. **Ce n'est pas un bac à sable** : le code peut lire et écrire tout ce que
-l'utilisateur peut. Le job qui le lance ne doit donc avoir ni secret, ni jeton en écriture.
+This bench runs code of others. The projects only get a short list of environment variables, never a secret, and their `HOME`, Cargo cache
+and temporary files are in `--work`. **It is not a sandbox**: the code can read and write all that the user can. So the job that runs it must
+have neither a secret nor a token that can write.
 
-Tests du banc lui-même, sans réseau : `python3 -m unittest discover tools/ecosystem`.
+Tests of the bench itself, without network: `python3 -m unittest discover tools/ecosystem`.

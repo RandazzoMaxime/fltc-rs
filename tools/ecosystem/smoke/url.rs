@@ -1,5 +1,5 @@
 fn main() {
-    let base = url::Url::parse("https://user@exemple.org:8080/a/b/c?q=1&é=2#fin").unwrap();
+    let base = url::Url::parse("https://user@example.org:8080/a/b/c?q=1&é=2#fin").unwrap();
     println!("{base} {:?} {} {:?}", base.host_str(), base.path(), base.port());
     for r in ["d", "../e?x=a b", "//other.example/f", "http://[::1]/", "mailto:x@y"] {
         println!("{}", base.join(r).unwrap());

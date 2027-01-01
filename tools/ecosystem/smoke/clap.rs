@@ -3,7 +3,7 @@ use clap::{Arg, ArgAction, Command};
 fn main() {
     let cmd = Command::new("eco")
         .arg(Arg::new("verbose").short('v').action(ArgAction::Count))
-        .arg(Arg::new("name").long("name").default_value("monde"))
+        .arg(Arg::new("name").long("name").default_value("world"))
         .subcommand(Command::new("add").arg(Arg::new("n").num_args(1..).value_parser(clap::value_parser!(i64))));
     for line in ["eco -vvv --name x add 1 2 3", "eco", "eco --nmae y"] {
         match cmd.clone().try_get_matches_from(line.split(' ')) {

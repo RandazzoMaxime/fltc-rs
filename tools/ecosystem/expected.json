@@ -554,7 +554,7 @@
    "level": "test",
    "from": "pass",
    "to": "fail",
-   "reason": "Réussi 2 fois sur 6 le 01.01.2027 : un exécutable de tests s'arrête souvent (SIGABRT). Le premier score venait d'un passage chanceux.",
+   "reason": "Passed 2 times in 6 on 2027-01-01: a test executable often stops (SIGABRT). The first score came from a lucky run.",
    "date": "2027-01-01"
   }
  ]

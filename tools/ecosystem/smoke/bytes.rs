@@ -3,7 +3,7 @@ use bytes::{Buf, BufMut, BytesMut};
 fn main() {
     let mut b = BytesMut::with_capacity(8);
     b.put_u32(0xcafebabe);
-    b.put_slice(b"bonjour");
+    b.put_slice(b"welcome");
     b.put_f64_le(2.5);
     let mut all = b.freeze();
     let tail = all.split_off(11);

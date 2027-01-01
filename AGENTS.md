@@ -1,35 +1,35 @@
-# Travailler sur fltc-rs
+# Working on fltc-rs
 
-Un compilateur Rust sans LLVM, appelé par `cargo ftlr`. Ce qu'il fait : [README.md](README.md). Ce qui vient : [ROADMAP.md](ROADMAP.md).
-Comment il marche : [docs/how-it-works.md](docs/how-it-works.md). Les contrôles : [docs/ci.md](docs/ci.md).
+A Rust compiler without LLVM, called through `cargo ftlr`. What it does: [README.md](README.md). What comes next: [ROADMAP.md](ROADMAP.md).
+How it works: [docs/how-it-works.md](docs/how-it-works.md). The checks: [docs/ci.md](docs/ci.md).
 
-## La boucle
+## The loop
 
-1. **Choisir** : le dernier passage de nuit donne un score et les échecs groupés par cause (onglet Actions, workflow `Nightly`). Prendre la cause qui
-   touche le plus de projets. Un programme faux passe avant un refus, un refus avant une lenteur.
-2. **Reproduire** chez soi : `python3 tools/ecosystem.py run NOM`, puis réduire au plus petit programme qui montre la faute.
-3. **Écrire l'essai d'abord** : un programme dans `tests/programs/src/bin/`, comparé à rustc par `cargo test`. Le voir échouer.
-4. **Corriger la cause**, pas le projet.
-5. **Vérifier** : `cargo fmt`, `cargo clippy --release --all-targets -- -D warnings`, `cargo test --release`, puis
-   `python3 tools/changes.py --steps 40 --seed N --rustc 10` si la reprise après une modification est touchée.
-6. **Garder le progrès** : `python3 tools/ecosystem.py accept DOSSIER` ne sait que monter.
-7. **Une PR par sujet**, avec le score avant et après. L'étiquette `ecosystem` lance tous les projets sur la PR.
+1. **Choose**: the last nightly run gives a score and the failures grouped by cause (Actions tab, `Nightly` workflow). Take the cause that
+   touches the most projects. A wrong program comes before a refusal, a refusal before slowness.
+2. **Reproduce** it locally: `python3 tools/ecosystem.py run NAME`, then reduce it to the smallest program that shows the fault.
+3. **Write the test first**: a program in `tests/programs/src/bin/`, which `cargo test` compares with rustc. See it fail.
+4. **Fix the cause**, not the project.
+5. **Verify**: `cargo fmt`, `cargo clippy --release --all-targets -- -D warnings`, `cargo test --release`, then
+   `python3 tools/changes.py --steps 40 --seed N --rustc 10` if builds after a change are concerned.
+6. **Keep the progress**: `python3 tools/ecosystem.py accept DIR` only goes up.
+7. **One PR per subject**, with the score before and after. The `ecosystem` label runs all projects on the PR.
 
-## Ce qui ne se fait pas
+## What is not done
 
-- Affaiblir un contrôle pour le faire passer : retirer un essai ou un projet, baisser `tools/ecosystem/expected.json` ou `tools/ci/port.json`,
-  ajouter une exception sans sa raison. Un recul voulu se demande au mainteneur.
-- Rendre un programme faux, ou cacher une erreur, pour aller plus vite : au moindre doute, la reprise refait tout.
-- Reconnaître un projet par son nom dans le compilateur.
-- Fusionner soi-même, pousser sur `main`, poser une étiquette de version.
+- Weakening a check to make it pass: removing a test or a project, lowering `tools/ecosystem/expected.json` or `tools/ci/port.json`, adding an
+  exception without its reason. Ask the maintainer for a step back that is wanted.
+- Making a program wrong, or hiding an error, to go faster: in the slightest doubt, a build after a change does everything again.
+- Recognizing a project by its name in the compiler.
+- Merging your own work, pushing to `main`, creating a version tag.
 
-## Dépôt public
+## Public repository
 
-- Aucun secret, aucun chemin de machine, aucun nom de projet privé, aucun lien vers une session d'agent : ni dans les fichiers, ni dans les messages
-  de commit, ni dans les PR.
-- Aucun fichier de Microsoft (CRT, SDK), ni dans le dépôt, ni dans un artefact.
+- No secret, no path of a machine, no name of a private project, no link to an agent session: not in files, commit messages or PRs.
+- No Microsoft file (CRT, SDK), neither in the repository nor in an artifact.
 
 ## Style
 
-- Code et commentaires en anglais, courts ; messages de commit, PR et documents du projet en français, à l'impératif pour les commits.
-- `unsafe` seulement s'il le faut, avec `// SAFETY:`. Pas de nouvelle dépendance sans en parler.
+- Everything in English: code, comments, documents, messages of the tools, commits, PRs and issues. Short sentences, commits in the
+  imperative.
+- `unsafe` only where it is needed, with `// SAFETY:`. No new dependency without discussing it.

@@ -1,58 +1,60 @@
-# Les contrôles
+# The checks
 
-Tout tourne sur les machines gratuites de GitHub. Chaque contrôle se lance aussi chez soi, avec la même commande.
+Everything runs on GitHub's free machines. Each check also runs locally, with the same command.
 
-| Workflow | Quand | Ce qu'il dit |
+| Workflow | When | What it tells |
 |---|---|---|
-| `CI` | chaque PR, `main` | format, clippy, essais sous Linux ; programmes lancés sur un vrai Windows ; avancée du portage vers Mac et Windows |
-| `Speed` | PR qui touche au compilateur | la vitesse contre celle de la base, en alternance sur la même machine |
-| `Ecosystem` | à la main, la nuit, ou étiquette `ecosystem` sur une PR | le **score** : de vrais projets open source, construits et testés avec rustc et avec ftlr |
-| `Nightly` | chaque nuit | `Ecosystem`, et des changements au hasard ; un échec ouvre ou complète une issue `nuit` |
-| `Release` | étiquette `v1.2.3`, ou à la main pour répéter | tout ce qui précède, puis le paquet, son installation sur trois systèmes, et un brouillon de release |
+| `CI` | each PR, `main` | format, clippy, tests on Linux; programs run on a real Windows; progress of the port to Mac and Windows |
+| `Speed` | PR that touches the compiler | the speed against that of the base, in turns on the same machine |
+| `Ecosystem` | by hand, every night, or label `ecosystem` on a PR | the **score**: real open source projects, built and tested with rustc and with ftlr |
+| `Nightly` | every night | `Ecosystem`, and random changes; a failure opens or adds to a `nightly` issue |
+| `Release` | tag `v1.2.3`, or by hand to rehearse | all of the above, then the package, its installation on three systems, and a draft release |
 
-## Les systèmes
+## Systems
 
-ftlr tourne sous Linux x86-64. Ailleurs, voici ce qui est vérifié.
+ftlr runs on Linux x86-64. This is what is checked elsewhere.
 
-- **Windows, les programmes produits.** Construits sous Linux, ils sont lancés sur un vrai Windows et comparés à ceux de rustc, y compris ceux que la
-  reprise a modifiés sur place. `tools/ci/windows.py`.
-- **Windows et Mac, ftlr lui-même.** Il n'y tourne pas encore. `tools/ci/port.py` compile, lie et teste chaque crate sur place, et dit ce qui l'arrête.
-  Ce qui marche est noté dans `tools/ci/port.json` : moins bien échoue, mieux s'y ajoute.
+- **Windows, the programs it makes.** Built on Linux, they run on a real Windows and are compared with those of rustc, including those that
+  were changed in place after a change of the source. `tools/ci/windows.py`.
+- **Windows and Mac, ftlr itself.** It does not run there yet. `tools/ci/port.py` compiles, links and tests each crate there, and tells what
+  stops it. What works is written down in `tools/ci/port.json`: less fails, more is added to it.
 
-### Programmes `-msvc`
+GitHub sometimes has no Mac to give. `all` then passes with a warning; run the job again to know.
 
-Ils demandent les bibliothèques de Microsoft, que `cargo xwin` télécharge sous la licence de Microsoft. Ce contrôle reste éteint tant que le
-propriétaire du dépôt ne l'a pas acceptée pour la CI : *Settings → Secrets and variables → Actions → Variables*, créer `MICROSOFT_LICENSE` avec la
-valeur `accepted`. Les bibliothèques ne sont ni gardées en cache ni publiées.
+### `-msvc` programs
 
-## Se mesurer
+They need Microsoft's libraries, which `cargo xwin` downloads under Microsoft's licence. This check stays off until the owner of the
+repository has accepted it for CI: *Settings → Secrets and variables → Actions → Variables*, create `MICROSOFT_LICENSE` with the value
+`accepted`. The libraries are neither kept in a cache nor published.
+
+## Measuring yourself
 
     python3 tools/ecosystem.py list
-    python3 tools/ecosystem.py run ripgrep --out results      # un projet
-    python3 tools/ecosystem.py report results                 # le score, et les échecs groupés par cause
+    python3 tools/ecosystem.py run ripgrep --out results      # one project
+    python3 tools/ecosystem.py report results                 # the score, and the failures grouped by cause
 
-Détail : [tools/ecosystem/README.md](../tools/ecosystem/README.md). Le score de référence est dans `tools/ecosystem/expected.json` ; il ne peut que monter.
+Details: [tools/ecosystem/README.md](../tools/ecosystem/README.md). The reference score is in `tools/ecosystem/expected.json`; it can only go up.
 
     tools/ci/project.sh /tmp/project
-    python3 tools/ci/speed.py /tmp/project ANCIEN NOUVEAU     # deux dossiers avec cargo-ftlr et ftlr
+    python3 tools/ci/speed.py /tmp/project OLD NEW            # two directories with cargo-ftlr and ftlr
 
-Deux passages du même compilateur varient déjà de 10 à 15 % sur une machine partagée : l'alerte est à 25 %.
+Two runs of the same compiler already differ by 10 to 15 % on a shared machine: the alarm is at 25 %.
 
-## Publier une version
+## Publishing a version
 
-1. Une PR change `version` dans `Cargo.toml` et `Cargo.lock`. La fusionner.
-2. Répéter : *Actions → Release → Run workflow*. Tout tourne, sauf la publication.
-3. `git tag v1.2.3 && git push origin v1.2.3` sur le commit de `main`.
-4. Quand tout est vert, relire le brouillon de release et le publier.
+1. A PR changes `version` in `Cargo.toml` and `Cargo.lock`. Merge it.
+2. Rehearse: *Actions → Release → Run workflow*. Everything runs, except for the publication.
+3. `git tag v1.2.3 && git push origin v1.2.3` on the commit of `main`.
+4. When everything is green, read the draft release again and publish it.
 
-Le paquet est optimisé avec un profil de son propre travail et porte ses licences, son empreinte SHA-256 et une attestation de provenance :
-`gh attestation verify FICHIER --repo PROPRIÉTAIRE/DÉPÔT`.
+The package is optimized with a profile of its own work, and comes with its licences, its SHA-256 and an attestation of where it was built:
+`gh attestation verify FILE --repo OWNER/REPOSITORY`.
 
-## Réglages du dépôt
+## Repository settings
 
-À faire une fois, par le propriétaire :
+To be done once, by the owner:
 
-- *Settings → Rules* : sur `main`, exiger une PR et le contrôle `all` ; sur les étiquettes `v*`, réserver leur création.
-- *Settings → Environments → release* : se mettre en relecteur, pour que rien ne parte sans un accord.
-- *Settings → Actions → General* : demander un accord avant de lancer les workflows de contributeurs extérieurs.
-- Ne jamais brancher une machine personnelle comme runner : une PR pourrait y lancer son code.
+- *Settings → Rules*: on `main`, require a PR and the check `all`; on `v*` tags, restrict who creates them.
+- *Settings → Environments → release*: make yourself a reviewer, so that nothing leaves without an approval.
+- *Settings → Actions → General*: require an approval before workflows of outside contributors run.
+- Never connect a personal machine as a runner: a PR could run its code there.

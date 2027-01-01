@@ -23,33 +23,33 @@ def load_projects(path=PROJECTS):
     for p in projects:
         name = p.get("name", "?")
         if unknown := set(p) - KEYS:
-            raise ValueError(f"{name}: clés inconnues {sorted(unknown)}")
+            raise ValueError(f"{name}: unknown keys {sorted(unknown)}")
         if len(p.get("rev", "")) != 40 or set(p["rev"]) - set("0123456789abcdef"):
-            raise ValueError(f"{name}: `rev` doit être un SHA complet de 40 caractères")
+            raise ValueError(f"{name}: `rev` has to be a complete SHA of 40 characters")
         if p.get("size") not in WEIGHTS:
-            raise ValueError(f"{name}: `size` doit valoir small, medium ou large")
+            raise ValueError(f"{name}: `size` has to be small, medium or large")
         if name in seen or not name.replace("-", "").replace("_", "").isalnum():
-            raise ValueError(f"nom invalide ou en double : {name}")
+            raise ValueError(f"invalid or repeated name: {name}")
         if any(not (s.get("test") and s.get("reason")) for s in p.get("skip", [])):
-            raise ValueError(f"{name}: chaque test écarté a un `test` et une `reason`")
+            raise ValueError(f"{name}: each skipped test has a `test` and a `reason`")
         seen.add(name)
     return projects
 
 
 def shard(projects, spec):
-    """The projects of lot I of N (from 1), lots balanced by size, the same on every machine."""
+    """The projects of shard I of N (from 1), shards balanced by size, the same on every machine."""
     try:
         index, count = (int(x) for x in spec.split("/"))
     except ValueError:
-        raise ValueError(f"lot invalide : {spec} (attendu I/N)") from None
+        raise ValueError(f"invalid shard: {spec} (I/N expected)") from None
     if not 1 <= index <= count:
-        raise ValueError(f"lot invalide : {spec} (I va de 1 à N)")
-    lots, loads = [[] for _ in range(count)], [0] * count
+        raise ValueError(f"invalid shard: {spec} (I goes from 1 to N)")
+    shards, loads = [[] for _ in range(count)], [0] * count
     for p in sorted(projects, key=lambda p: (-WEIGHTS[p["size"]], p["name"])):
-        lot = loads.index(min(loads))
-        lots[lot].append(p)
-        loads[lot] += WEIGHTS[p["size"]]
-    return sorted(lots[index - 1], key=lambda p: p["name"])
+        least = loads.index(min(loads))
+        shards[least].append(p)
+        loads[least] += WEIGHTS[p["size"]]
+    return sorted(shards[index - 1], key=lambda p: p["name"])
 
 
 def load_json(path):

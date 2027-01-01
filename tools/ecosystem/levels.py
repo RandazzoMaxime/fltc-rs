@@ -63,7 +63,7 @@ class Project:
 
     def replay(self, command):
         line = " ".join(f"'{a}'" if " " in a else a for a in command)
-        return (f"python3 tools/ecosystem.py run {self.name} --keep --work WORK, puis : "
+        return (f"python3 tools/ecosystem.py run {self.name} --keep --work WORK, then: "
                 f"cd WORK/{self.name}/src && CARGO_HOME=WORK/cargo-home CARGO_TARGET_DIR=../target "
                 f"FTLR_HOME=../ftlr-home CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 {line}")
 
@@ -94,15 +94,15 @@ class Project:
                ["git", "checkout", "-q", "FETCH_HEAD"]]
         for i, command in enumerate(git):
             if self.run(command, f"git{i}.log").code:
-                return "git : " + first_error(read_log(self.logs / f"git{i}.log"))[0]
+                return "git: " + first_error(read_log(self.logs / f"git{i}.log"))[0]
         if self.config.get("submodules"):
             if self.run(["git", "submodule", "update", "--init", "--recursive", "--depth", "1"], "submodules.log").code:
-                return "sous-modules : " + first_error(read_log(self.logs / "submodules.log"))[0]
+                return "submodules: " + first_error(read_log(self.logs / "submodules.log"))[0]
         lock = HERE / "locks" / f"{self.name}.lock"
         if lock.exists():
             shutil.copy(lock, self.src / "Cargo.lock")
         elif not (self.src / "Cargo.lock").exists():
-            self.result["notes"].append("pas de Cargo.lock figé : les dépendances peuvent changer")
+            self.result["notes"].append("no fixed Cargo.lock: the dependencies can change")
         if file := self.config.get("smoke", {}).get("file"):
             package = self.src / self.config["smoke"].get("dir", "")
             to = package / "examples" / "eco_smoke.rs"
@@ -113,9 +113,9 @@ class Project:
                 (package / "Cargo.toml").write_text(manifest + '\n[[example]]\nname = "eco_smoke"\n', encoding="utf-8")
         locked = ["--locked"] if lock.exists() else []
         if self.run(["cargo", "fetch", *locked], "fetch.log").code:
-            return "cargo fetch : " + first_error(read_log(self.logs / "fetch.log"))[0]
+            return "cargo fetch: " + first_error(read_log(self.logs / "fetch.log"))[0]
         if self.run(["cargo", "ftlr", "setup"], "setup.log").code:
-            return "cargo ftlr setup : " + first_error(read_log(self.logs / "setup.log"))[0]
+            return "cargo ftlr setup: " + first_error(read_log(self.logs / "setup.log"))[0]
         return None
 
     def settle(self):
@@ -182,13 +182,13 @@ class Project:
 
     def smoke(self):
         if "smoke" not in self.config:
-            return self.judge("smoke", SKIP, "pas de programme à lancer")
+            return self.judge("smoke", SKIP, "no program to run")
         done, program, command = self.probe_build(False, "smoke-build-rustc.log")
         if done.code:
             return self.judge("smoke", REFERENCE, first_error(read_log(self.logs / "smoke-build-rustc.log"))[0])
         reference = self.probe_run(program, "rustc")
         if self.probe_run(program, "rustc-again") != reference:
-            return self.judge("smoke", SKIP, "instable : la sortie change entre deux passages avec rustc")
+            return self.judge("smoke", SKIP, "unstable: the output changes between two runs with rustc")
         if isinstance(reference[0][0], str):
             return self.judge("smoke", REFERENCE, reference[0][0])
         self.reference_output = reference
@@ -199,10 +199,10 @@ class Project:
         got = self.probe_run(program, "ftlr")
         if got != reference:
             i = next(i for i, (a, b) in enumerate(zip(got, reference)) if a != b)
-            text = (f"commande {i} : code {got[i][0]} au lieu de {reference[i][0]}\n"
+            text = (f"command {i}: code {got[i][0]} instead of {reference[i][0]}\n"
                     + read_log(self.logs / f"smoke-ftlr-{i}.err")[-3000:]
                     + "\n--- ftlr\n" + got[i][1][:1500] + "\n--- rustc\n" + reference[i][1][:1500])
-            message = (f"sortie ou code différent de rustc (code {got[i][0]}, attendu {reference[i][0]}) : "
+            message = (f"output or code other than with rustc (code {got[i][0]}, expected {reference[i][0]}): "
                        + first_error(text)[0])
             return self.judge("smoke", FAIL, error=message[:400], excerpt=text[:5000],
                               log=f"logs/{self.name}/smoke-ftlr-{i}.out", replay=self.replay(command))
@@ -249,7 +249,7 @@ class Project:
             "missing": sorted(n for n in differ if n not in got),
             "reference_failed": ref_failed, "unstable": sorted(unstable)}
         if ref_failed:
-            self.result["notes"].append(f"{len(ref_failed)} échecs avec rustc, non comptés")
+            self.result["notes"].append(f"{len(ref_failed)} failures with rustc, not counted")
         if not differ:
             if done.stopped:
                 return self.failure("test", done, "test-ftlr.log", command)
@@ -258,9 +258,9 @@ class Project:
             return self.judge("test", PASS)
         log = read_log(self.logs / "test-ftlr.log")
         if not got:
-            return self.failure("test", done, "test-ftlr.log", command, "compilation des tests : ")
+            return self.failure("test", done, "test-ftlr.log", command, "the tests do not build: ")
         # Name the first failing test and show what it printed.
-        worst = sorted(differ, key=lambda n: (n.endswith("[exécutable]"), got.get(n) is None, n))[0]
+        worst = sorted(differ, key=lambda n: (n.endswith("[executable]"), got.get(n) is None, n))[0]
         short = worst.split("::", 1)[1]
         marker = f"---- {short} stdout ----"
         text = log[log.index(marker):][:3000] if marker in log else log
@@ -269,15 +269,15 @@ class Project:
     def edit(self):
         edit = self.config.get("edit")
         if not edit:
-            return self.judge("edit", SKIP, "pas de modification décrite")
+            return self.judge("edit", SKIP, "no change described")
         path = self.src / edit["file"]
         old = path.read_text(encoding="utf-8") if path.exists() else ""
         if old.count(edit["after"]) != 1:
-            return self.judge("edit", SKIP, f"repère absent ou répété dans {edit['file']}")
+            return self.judge("edit", SKIP, f"marker missing or repeated in {edit['file']}")
         # The body starts after the first brace at the end of a line, as signatures may take several.
         brace = re.compile(r"\{[ \t]*\n").search(old, old.index(edit["after"]))
         if not brace:
-            return self.judge("edit", SKIP, f"pas de corps après le repère dans {edit['file']}")
+            return self.judge("edit", SKIP, f"no body after the marker in {edit['file']}")
         new = old[:brace.end()] + edit.get("insert", MARKER) + "\n" + old[brace.end():]
         if "smoke" in self.config:
             return self.edit_with(path, old, new, self.edit_smoke)
@@ -298,8 +298,8 @@ class Project:
             self.settle()
             if before is None:
                 if not ftlr:
-                    return self.judge("edit", REFERENCE, "rustc échoue avant la modification")
-                return self.failure("edit", done, "edit-before-ftlr.log", command, "avant modification : ")
+                    return self.judge("edit", REFERENCE, "rustc fails before the change")
+                return self.failure("edit", done, "edit-before-ftlr.log", command, "before the change: ")
             if not ftlr:
                 original = before
         try:
@@ -307,7 +307,7 @@ class Project:
             ref, expected, _ = build(False, "changed-rustc")
             self.measure("rustc_edit", ref)
             if expected is None:
-                return self.judge("edit", REFERENCE, "rustc refuse la modification")
+                return self.judge("edit", REFERENCE, "rustc refuses the change")
             done, got, command = build(True, "changed-ftlr")
             self.measure("ftlr_edit", done)
             self.settle()
@@ -319,11 +319,11 @@ class Project:
                 self.settle()
             if value != want:
                 log = f"edit-{step}-ftlr.log"
-                prefix = "après modification : " if step == "changed" else "après retour en arrière : "
+                prefix = "after the change: " if step == "changed" else "after taking it back: "
                 if value is None:
                     return self.failure("edit", done, log, command, prefix)
-                return self.judge("edit", FAIL, error=prefix + "résultat différent d'un build complet",
-                                  excerpt=f"obtenu : {str(value)[:2000]}\nattendu : {str(want)[:2000]}",
+                return self.judge("edit", FAIL, error=prefix + "result other than that of a full build",
+                                  excerpt=f"got: {str(value)[:2000]}\nexpected: {str(want)[:2000]}",
                                   log=f"logs/{self.name}/{log}", replay=self.replay(command))
         self.judge("edit", PASS)
 
@@ -346,7 +346,7 @@ class Project:
             if error:
                 self.result["infrastructure"] = error
                 for level in LEVELS:
-                    self.judge(level, SKIP, "préparation impossible : " + error)
+                    self.judge(level, SKIP, "could not be prepared: " + error)
             else:
                 # `build` first, so that its time is that of a build from nothing.
                 for level in ("build", "check", "smoke", "test", "edit"):

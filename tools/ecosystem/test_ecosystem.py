@@ -26,11 +26,11 @@ def expected(**projects):
 class Shards(unittest.TestCase):
     def test_every_project_in_exactly_one_lot_and_lots_alike(self):
         projects = [{"name": f"p{i}", "size": ("small", "medium", "large")[i % 3]} for i in range(30)]
-        lots = [shard(projects, f"{i}/4") for i in range(1, 5)]
-        self.assertEqual(sorted(p["name"] for lot in lots for p in lot), sorted(p["name"] for p in projects))
-        weights = [sum({"small": 1, "medium": 3, "large": 8}[p["size"]] for p in lot) for lot in lots]
+        parts = [shard(projects, f"{i}/4") for i in range(1, 5)]
+        self.assertEqual(sorted(p["name"] for part in parts for p in part), sorted(p["name"] for p in projects))
+        weights = [sum({"small": 1, "medium": 3, "large": 8}[p["size"]] for p in part) for part in parts]
         self.assertLessEqual(max(weights) - min(weights), 8)
-        self.assertEqual(lots, [shard(list(reversed(projects)), f"{i}/4") for i in range(1, 5)])
+        self.assertEqual(parts, [shard(list(reversed(projects)), f"{i}/4") for i in range(1, 5)])
 
     def test_lots_are_numbered_from_one(self):
         for bad in ("0/2", "3/2", "a/b", "1"):
@@ -92,6 +92,13 @@ class Errors(unittest.TestCase):
         groups = report.group_failures(results)
         self.assertEqual([sorted(g["projects"]) for _, g in groups], [["a", "b"], ["c"]])
 
+    def test_where_it_happened_does_not_part_failures(self):
+        said = "error: mismatched types: expected `A`, found `B`"
+        groups = report.group_failures({
+            n: result(n, where + said, build="fail") for n, where in
+            (("a", ""), ("b", "the tests do not build: "), ("c", "12/40 tests, "), ("d", "after the change: "), ("e", "after taking it back: "))})
+        self.assertEqual([sorted(g["projects"]) for _, g in groups], [list("abcde")])
+
     def test_panics_alike(self):
         a = "thread 'main' (123) panicked at src/x.rs:1:2: index out of bounds: the len is 3"
         b = "thread 'tests::y' (9) panicked at src/y.rs:40:9: index out of bounds: the len is 12"
@@ -100,7 +107,7 @@ class Errors(unittest.TestCase):
     def test_first_useful_error(self):
         log = "Compiling x\nwarning: y\nerror[E0425]: cannot find value\n --> a.rs:1\nerror: could not compile `x`"
         self.assertEqual(first_error(log)[0], "error[E0425]: cannot find value")
-        self.assertEqual(first_error(log, "délai dépassé (1 s)")[0], "délai dépassé (1 s)")
+        self.assertEqual(first_error(log, "time limit passed (1 s)")[0], "time limit passed (1 s)")
 
     def test_verdicts_by_name(self):
         log = ("     Running unittests src/lib.rs (target/debug/build/a/0/out/a-0123456789abcdef)\n"
@@ -111,7 +118,7 @@ class Errors(unittest.TestCase):
         self.assertEqual(got["a src/lib.rs::x::one"], "ok")
         self.assertEqual(got["a src/lib.rs::two - should panic"], "FAILED")
         self.assertEqual(got["a src/lib.rs::three"], "ignored")
-        self.assertEqual(got["t tests/t.rs::[exécutable]"], "FAILED")
+        self.assertEqual(got["t tests/t.rs::[executable]"], "FAILED")
 
 
 class SecondTry(unittest.TestCase):
@@ -122,7 +129,7 @@ class SecondTry(unittest.TestCase):
 
             def build():
                 verdict = next(todo)
-                project.judge("build", verdict, **({"error": "boum"} if verdict == "fail" else {}))
+                project.judge("build", verdict, **({"error": "boom"} if verdict == "fail" else {}))
 
             project.build = build
             project.attempt("build")
@@ -130,11 +137,11 @@ class SecondTry(unittest.TestCase):
 
     def test_a_failure_by_chance_is_a_fault_but_no_regression(self):
         got = self.attempt("fail", "pass")
-        self.assertEqual(got, {"verdict": "flaky", "error": "boum"})
+        self.assertEqual(got, {"verdict": "flaky", "error": "boom"})
         entry = result("a", build="pass")
         entry["levels"]["build"] = got
         self.assertEqual(report.score({"a": entry}), (0, 1))
-        self.assertIn("`boum`", report.markdown({"a": entry}, {}))
+        self.assertIn("`boom`", report.markdown({"a": entry}, {}))
         expected = {"projects": {"a": {"rev": "r", "levels": {"build": "pass"}}}}
         regressions, progress, warnings = report.compare({"a": entry}, expected)
         self.assertEqual((regressions, progress, len(warnings)), ([], [], 1))
@@ -154,7 +161,7 @@ class Safety(unittest.TestCase):
     def test_a_command_that_takes_too_long_is_stopped(self):
         with tempfile.TemporaryDirectory() as d:
             done = run(["sh", "-c", "sleep 30 & sleep 30"], d, {"PATH": "/usr/bin:/bin"}, Path(d) / "log", 0.5, set())
-            self.assertIn("délai dépassé", done.stopped)
+            self.assertIn("time limit passed", done.stopped)
             self.assertLess(done.seconds, 10)
 
 

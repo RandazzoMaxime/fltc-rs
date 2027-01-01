@@ -29,14 +29,14 @@ def parse_tests(log):
         if m := RUNNING.match(line):
             stem = re.sub(r"-[0-9a-f]{16}$", "", m[3].rsplit("/", 1)[-1])
             target = f"{stem} {m[2]}"
-            results[f"{target}::[exécutable]"] = "ok"
+            results[f"{target}::[executable]"] = "ok"
         elif m := TEST.search(line):
             name = f"{target}::{m[1]}"
             results[name] = "ignored" if m[2].startswith("ignored") else m[2]
         elif m := UNFINISHED.match(line):
             results.setdefault(f"{target}::{m[1]}", "unfinished")
         elif line.startswith("error: test failed") or "process didn't exit successfully" in line:
-            results[f"{target}::[exécutable]"] = "FAILED"
+            results[f"{target}::[executable]"] = "FAILED"
     return results
 
 
@@ -49,7 +49,7 @@ def first_error(log, stopped=None):
         if at is not None:
             break
     if at is None:
-        message, excerpt = (lines[-1] if lines else "aucune sortie"), lines[-30:]
+        message, excerpt = (lines[-1] if lines else "no output"), lines[-30:]
     else:
         message, excerpt = lines[at], lines[max(0, at - 3):at + 27]
         # Since Rust 1.65 the message of a panic is on the line after the place.
