@@ -2,9 +2,9 @@
 # all but the draft.
 name: Release
 on:
-  workflow_dispatch:
   push:
-    branches: [ci/essai]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -27,6 +27,15 @@ jobs:
             [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "the tag $GITHUB_REF_NAME is not v$version of Cargo.toml" >&2; exit 1; }
             git merge-base --is-ancestor HEAD origin/main || { echo "the tag is not on main" >&2; exit 1; }
           fi
+  ci:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+  nightly:
+    needs: version
+    uses: ./.github/workflows/nightly.yml
+    permissions:
+      contents: read
+      issues: write
   package:
     needs: version
     # An older system, so that the programs run on newer ones.
@@ -39,13 +48,6 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install 1.101 --profile minimal --component llvm-tools && rustup default 1.101
-      - run: |
-          git fetch -q origin main && git show FETCH_HEAD:crates/ftl-alloc/src/lib.rs > /tmp/old.rs
-          cp crates/ftl-alloc/src/lib.rs /tmp/new.rs; cp /tmp/old.rs crates/ftl-alloc/src/lib.rs
-          cargo test -q --release -p ftl-alloc --test grow 2>&1 | tail -4; echo "SANS: ${PIPESTATUS[0]}"
-          cp /tmp/new.rs crates/ftl-alloc/src/lib.rs; touch crates/ftl-alloc/src/lib.rs
-          cargo test -q --release -p ftl-alloc --test grow 2>&1 | tail -4; echo "AVEC: ${PIPESTATUS[0]}"
-          git checkout -q .
       - run: tools/ci/package.sh "$VERSION"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -81,7 +83,7 @@ jobs:
           tools/ci/hello.sh
   draft:
     if: github.ref_type == 'tag'
-    needs: [version, package, install]
+    needs: [version, ci, nightly, package, install]
     runs-on: ubuntu-latest
     environment: release
     permissions:
