@@ -5,7 +5,7 @@
 ## Running it
 
 `cargo-ftlr` (up to date), `cargo` and `rustc` come from `PATH`. Linux x86-64, Python 3.11, `git`, a C compiler and the libraries that the
-projects ask for.
+projects ask for. On Ubuntu: `mesa-vulkan-drivers libvulkan1 python3-dev libsqlite3-dev perl`.
 
     tools/ecosystem.py list                          # the projects
     tools/ecosystem.py run ripgrep                   # one project; without a name, all of them
@@ -57,6 +57,8 @@ An entry in [projects.toml](projects.toml):
 - `name`, `repo`, `rev` (complete SHA, the tag in a comment), `size` (`small`, `medium`, `large`, to balance the shards);
 - where needed `packages`, `features`, `no_default_features`, `targets` (`["--tests"]` by default), `env`, `timeout`, `submodules`;
 - `skip = [{ test = "pattern", reason = "why" }]`: network, time of day, root rights, trybuild. Never because ftlr fails;
+- `gpu = true` for a project that computes or draws on a GPU. Its commands only see lavapipe, the software GPU of Mesa
+  (`mesa-vulkan-drivers`). Without it, `smoke` and `edit` are skipped, never passed;
 - `smoke`: `{ bin = "x", runs = [["--version"]] }`, or `{ file = "x.rs", runs = [[]] }` for a library (the file in `smoke/` becomes an
   example of the package; `package` and `dir` name a member of a workspace);
 - `edit = { file = "...", after = "signature", insert = "..." }`: the line is added at the start of the body that follows the marker, which is

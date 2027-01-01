@@ -13,7 +13,7 @@ PASS, FAIL, SKIP, REFERENCE = "pass", "fail", "skip", "reference_fail"
 FLAKY = "flaky"
 WEIGHTS = {"small": 1, "medium": 3, "large": 8}
 KEYS = {"name", "repo", "rev", "size", "packages", "features", "no_default_features", "targets",
-        "skip", "smoke", "edit", "timeout", "env", "note", "submodules"}
+        "skip", "smoke", "edit", "timeout", "env", "note", "submodules", "gpu"}
 
 
 def load_projects(path=PROJECTS):

@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import report  # noqa: E402
 from common import load_projects, shard, write_json  # noqa: E402
 from errors import first_error, parse_tests, signature  # noqa: E402
-from levels import Project  # noqa: E402
+from levels import NO_GPU, Project, find_lavapipe  # noqa: E402
 from proc import clean_env, run  # noqa: E402
 
 
@@ -149,6 +149,25 @@ class SecondTry(unittest.TestCase):
 
     def test_a_failure_twice_stays_one(self):
         self.assertEqual(self.attempt("fail", "fail")["verdict"], "fail")
+
+
+class SoftwareGpu(unittest.TestCase):
+    CONFIG = {"name": "p", "repo": "r", "rev": "a" * 40, "gpu": True,
+              "smoke": {"file": "x.rs"}, "edit": {"file": "src/lib.rs", "after": "fn f()"}}
+
+    def test_without_lavapipe_the_gpu_levels_are_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            project = Project(self.CONFIG, Path(d), Path(d), {})
+            project.lavapipe = None
+            for level in ("smoke", "edit"):
+                project.attempt(level)
+                self.assertEqual(project.result["levels"][level], {"verdict": "skip", "reason": NO_GPU})
+
+    def test_the_driver_is_found_by_its_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(find_lavapipe([d]))
+            (Path(d) / "lvp_icd.x86_64.json").write_text("{}")
+            self.assertEqual(find_lavapipe(["/nowhere", d]), str(Path(d) / "lvp_icd.x86_64.json"))
 
 
 class Safety(unittest.TestCase):
