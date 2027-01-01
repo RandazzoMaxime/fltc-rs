@@ -40,21 +40,13 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install 1.101 --profile minimal --component llvm-tools && rustup default 1.101
       - run: |
-          set +e
-          sudo sysctl vm.mmap_rnd_bits; cat /sys/kernel/mm/transparent_hugepage/enabled; ulimit -a; lscpu | head -12
-          sudo apt-get install -qy strace >/dev/null 2>&1
-          cargo build --release --locked --bins -p cargo-ftlr 2>&1 | tail -1
-          export FTLR_HOME=$RUNNER_TEMP/h
-          FTLR_CHECK=1 target/release/cargo-ftlr --version
-          mkdir -p /tmp/p/src; cd /tmp/p; printf '[package]\nname="h"\nedition="2024"\n[workspace]\n' > Cargo.toml; echo 'fn main(){println!("oui")}' > src/main.rs
-          $GITHUB_WORKSPACE/target/release/cargo-ftlr run
-          L=$FTLR_HOME/0.1.0/library; ls -la $FTLR_HOME/0.1.0
-          F=$GITHUB_WORKSPACE/target/release/ftlr
-          FTL_STRICT=1 $F $L --image /tmp/im checked; echo "image: code $?"; ls -la /tmp/im*
-          FTL_IMAGE=/tmp/im FTL_CHECKED=1 FTL_STRICT=1 $F $L $FTLR_HOME/0.1.0/first.rs /tmp/first.o | tail -3; echo "premier: code ${PIPESTATUS[0]}"
-          FTL_IMAGE=/tmp/im FTL_CHECKED=1 FTL_STRICT=1 strace -f -o /tmp/st $F $L $FTLR_HOME/0.1.0/first.rs /tmp/first.o > /dev/null; grep -vE "read|write|close|fstat|lseek" /tmp/st | tail -40 | cut -c1-200
-          sudo dmesg | tail -5
-          exit 1
+          git fetch -q origin main && git show FETCH_HEAD:crates/ftl-alloc/src/lib.rs > /tmp/old.rs
+          cp crates/ftl-alloc/src/lib.rs /tmp/new.rs; cp /tmp/old.rs crates/ftl-alloc/src/lib.rs
+          cargo test -q --release -p ftl-alloc --test grow 2>&1 | tail -4; echo "SANS: ${PIPESTATUS[0]}"
+          cp /tmp/new.rs crates/ftl-alloc/src/lib.rs; touch crates/ftl-alloc/src/lib.rs
+          cargo test -q --release -p ftl-alloc --test grow 2>&1 | tail -4; echo "AVEC: ${PIPESTATUS[0]}"
+          git checkout -q .
+      - run: tools/ci/package.sh "$VERSION"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
