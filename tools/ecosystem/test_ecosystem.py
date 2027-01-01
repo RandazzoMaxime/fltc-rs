@@ -1,4 +1,6 @@
 """Tests of the bench itself, without network: python3 -m unittest discover tools/ecosystem"""
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -168,6 +170,24 @@ class SoftwareGpu(unittest.TestCase):
             self.assertIsNone(find_lavapipe([d]))
             (Path(d) / "lvp_icd.x86_64.json").write_text("{}")
             self.assertEqual(find_lavapipe(["/nowhere", d]), str(Path(d) / "lvp_icd.x86_64.json"))
+
+
+class OwnList(unittest.TestCase):
+    def test_the_projects_and_the_score_are_those_of_the_own_list(self):
+        tool = Path(__file__).resolve().parents[1] / "ecosystem.py"
+        public = Path(__file__).with_name("expected.json").read_bytes()
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "projects.toml").write_text(
+                f'[[project]]\nname = "mine"\nrepo = "/mine"\nrev = "{"a" * 40}"\nsize = "small"\n')
+            write_json(Path(d) / "out/results/mine.json", result("mine", build="pass"))
+
+            def call(*args):
+                return subprocess.run([sys.executable, tool, *args], env={**os.environ, "ECO_LIST": d},
+                                      capture_output=True, text=True, check=True).stdout
+            self.assertEqual([line.split()[0] for line in call("list").splitlines()], ["mine"])
+            call("accept", f"{d}/out")
+            self.assertIn('"mine"', (Path(d) / "expected.json").read_text())
+        self.assertEqual(Path(__file__).with_name("expected.json").read_bytes(), public)
 
 
 class Safety(unittest.TestCase):
