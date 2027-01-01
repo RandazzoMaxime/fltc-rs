@@ -11,8 +11,8 @@ crates.
 
 - [ ] Try it on a real Windows: a complete app, panics through C++, an `.exe` still open during a build. The test programs already run
   there in CI.
-- [x] Build about fifty well-known open source projects every night, run their tests, and compare with rustc: 230 of 250 levels on
-  2027-01-01 ([docs/ci.md](docs/ci.md)).
+- [x] Build 77 well-known open source projects every night, GPU, 3D and maps among them, run their tests, and compare with rustc: 337 of
+  383 levels on 2027-01-02 ([docs/ci.md](docs/ci.md)).
 
 **Done when** 95 % of these projects pass and each failure has its issue.
 
