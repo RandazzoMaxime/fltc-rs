@@ -29,6 +29,12 @@ def timed(command, where, env):
     return took, used.ru_maxrss / 1024
 
 
+def checked(ftlr, package, env):
+    """A check from nothing, but for the library."""
+    shutil.rmtree(pathlib.Path(env["CARGO_TARGET_DIR"]), ignore_errors=True)
+    return timed([ftlr, "check"], package, env)[0]
+
+
 def changed(main, n):
     text = main.read_text()
     new, times = re.subn(r"\bfn main\(\)[^{]*\{", lambda m: m[0] + f" if std::process::id() == {900_000_000 + n} {{ return std::process::abort(); }}", text, count=1)
@@ -50,13 +56,17 @@ def rounds(args, who, work):
             ftlr = str(pathlib.Path(who[w]).resolve() / "cargo-ftlr")
             one = {}
             one["build"], one["memory of a build"] = timed([ftlr, "build"], args.package, env)
-            old, new = changed(args.main, n)
-            try:
-                args.main.write_text(new)
-                one["build after a change"], _ = timed([ftlr, "build"], args.package, env)
-            finally:
-                args.main.write_text(old)
-            one["check"], _ = timed([ftlr, "check"], args.package, env)
+            # These are short, and what else the machine does shows more: the fastest of some counts.
+            again = []
+            for m in range(5):
+                old, new = changed(args.main, 10 * n + m)
+                try:
+                    args.main.write_text(new)
+                    again.append(timed([ftlr, "build"], args.package, env)[0])
+                finally:
+                    args.main.write_text(old)
+            one["build after a change"] = min(again)
+            one["check"] = min(checked(ftlr, args.package, env) for _ in range(4))
             # The first round fills caches.
             for k, t in one.items():
                 took[w, k] += [t] if n else []
@@ -76,7 +86,7 @@ def main():
     p.add_argument("--anchor", help="a build of the commit that speed.json names")
     p.add_argument("--accept", action="store_true")
     p.add_argument("--main", default="crates/core/main.rs", help="the root of the program, below PACKAGE")
-    p.add_argument("--rounds", type=int, default=12)
+    p.add_argument("--rounds", type=int, default=10)
     p.add_argument("--most", type=float, default=25)
     args = p.parse_args()
     args.main = pathlib.Path(args.package, args.main)
@@ -95,11 +105,11 @@ def main():
         far = ""
         if args.anchor:
             far = against(took, "new", "anchor", k)
-            wrong += [f"{k}: {far:.2f} of the anchor, at most {most[k]:.2f} + {slack:.2f}"] if far > most[k] + slack else []
-            if far < most[k] - slack:
+            wrong += [f"{k}: {far:.2f} of the anchor, at most {most[k]:.2f} + {slack[k]:.2f}"] if far > most[k] + slack[k] else []
+            if far < most[k] - slack[k]:
                 most[k] = round(far, 3)
             far = f"{far:.2f}"
-        text += f"| {k} | {old} | {new} | {100 * ratio - 100:+.0f} % | {far} | {json.loads(KNOWN.read_text())['most'][k]:.2f} + {slack:.2f} |\n"
+        text += f"| {k} | {old} | {new} | {100 * ratio - 100:+.0f} % | {far} | {json.loads(KNOWN.read_text())['most'][k]:.2f} + {slack[k]:.2f} |\n"
     if most != json.loads(KNOWN.read_text())["most"]:
         text += f"\nClearly better than speed.json asks for. `--accept`, or this as `most` there, keeps it:\n\n```json\n{json.dumps(most, indent=2)}\n```\n"
         if args.accept:
