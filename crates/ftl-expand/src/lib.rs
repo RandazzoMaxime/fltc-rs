@@ -246,7 +246,7 @@ macro_rules! words {
         struct Words { $($n: u32),* }
         impl Words {
             fn new(names: &mut Names) -> Self {
-                Words { $($n: names.intern(stringify!($n).trim_start_matches("w_").as_bytes())),* }
+                Words { $($n: names.intern(stringify!($n).trim_start_matches("w_"))),* }
             }
         }
     };
@@ -301,7 +301,7 @@ impl Default for Session {
             around: Default::default(),
             named: vec![],
             tests: Default::default(),
-            imports: HashMap::new(),
+            imports: HashMap::default(),
             globs: HashMap::new(),
             entered: Default::default(),
             attribute_names: Default::default(),
@@ -332,9 +332,9 @@ impl Session {
         let k = self.crates.len();
         let mut cfg: HashMap<u32, Vec<Option<String>>> = HashMap::new();
         for (name, value) in &unit.cfg {
-            cfg.entry(self.names.intern(name.as_bytes())).or_default().push(value.clone());
+            cfg.entry(self.names.intern(name)).or_default().push(value.clone());
         }
-        let itself = self.names.intern(format!("$crate{k}").as_bytes());
+        let itself = self.names.intern(&format!("$crate{k}"));
         let from = self.asts.len() as u32;
         let root = unit.root.clone();
         self.crates.push(Crate {
@@ -349,9 +349,9 @@ impl Session {
             open: HashMap::new(),
             renamed: HashMap::new(),
             used: Default::default(),
-            imports: HashMap::new(),
+            imports: HashMap::default(),
             globs: vec![],
-            given: HashMap::new(),
+            given: HashMap::default(),
             given_globs: vec![],
             placed: HashMap::new(),
             modules: HashMap::new(),
@@ -1023,7 +1023,7 @@ impl Session {
         self.text.push('\n');
         while self.splices.len() < splices.len() {
             let name = format!("__s{}", self.splices.len());
-            let name = self.names.intern(name.as_bytes());
+            let name = self.names.intern(&name);
             self.splices.insert(name, self.splices.len());
         }
         let core = self.crates.iter().find(|c| c.unit.name == "core").map_or(self.words.__core, |c| c.itself);

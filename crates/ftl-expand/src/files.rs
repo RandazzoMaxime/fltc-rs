@@ -249,7 +249,7 @@ fn parse(path: &Path, how: How) -> Option<(String, Ast, Names)> {
 pub fn adopt(ast: &mut Ast, own: &Own, base: u32, names: &mut Names) {
     let first = kw::ALL.len() as u32;
     let mut from = 0;
-    let numbers: Vec<u32> = own.1.iter().map(|&to| names.intern(&own.0.as_bytes()[std::mem::replace(&mut from, to as usize)..to as usize])).collect();
+    let numbers: Vec<u32> = own.1.iter().map(|&to| names.intern(&own.0[std::mem::replace(&mut from, to as usize)..to as usize])).collect();
     let t = &mut ast.tokens;
     for (kind, data) in t.kind.iter().zip(&mut t.data) {
         if matches!(*kind, IDENT | LIFETIME) && *data >= first {
