@@ -86,4 +86,10 @@ jobs:
     steps:
       - env:
           RESULTS: ${{ toJSON(needs) }}
-        run: echo "$RESULTS" | jq -e 'all(.[]; .result == "success" or .result == "skipped") and .linux.result == "success" and .lint.result == "success"'
+        # `port` is cancelled when GitHub has no Mac to give. A crate that hangs there fails, by the time limit in port.py.
+        run: |
+          if echo "$RESULTS" | jq -e '.port.result == "cancelled"' > /dev/null; then
+            echo "::warning::GitHub had no machine for a port job: run it again to know"
+          fi
+          echo "$RESULTS" | jq -e '(if .port.result == "cancelled" then del(.port) else . end)
+            | all(.[]; .result == "success" or .result == "skipped") and .linux.result == "success" and .lint.result == "success"'

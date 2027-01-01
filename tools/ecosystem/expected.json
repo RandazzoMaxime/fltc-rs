@@ -82,13 +82,13 @@
   "clap": {
    "rev": "54fac10c7b2287eed9eff478105f86dc69aaf0a4",
    "levels": {
-    "build": "flaky",
+    "build": "pass",
     "check": "pass",
     "smoke": "pass",
-    "test": "pass",
+    "test": "fail",
     "edit": "pass"
    },
-   "tests_passed": 944
+   "tests_passed": 17
   },
   "crossbeam": {
    "rev": "2920c984290229ab4e0ca0452ef09e48a82063f3",
@@ -548,5 +548,14 @@
    "tests_passed": 104
   }
  },
- "worse": []
+ "worse": [
+  {
+   "project": "clap",
+   "level": "test",
+   "from": "pass",
+   "to": "fail",
+   "reason": "Réussi 2 fois sur 6 le 01.01.2027 : un exécutable de tests s'arrête souvent (SIGABRT). Le premier score venait d'un passage chanceux.",
+   "date": "2027-01-01"
+  }
+ ]
 }
