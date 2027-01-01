@@ -35,7 +35,8 @@ takes 20 to 40 s to build.
 pass. About 4,000 random changes, compared with a full build: 0 differences. `clippy` finds 723 of the 731 warnings that the real one
 gives for these rules, and adds none.
 
-**Open source.** On 50 well-known projects, 230 of 250 levels give the same result as rustc (2027-01-01, [docs/ci.md](docs/ci.md)).
+**Open source.** On 77 well-known projects, 337 of 383 levels give the same result as rustc (2027-01-02, [docs/ci.md](docs/ci.md)). A
+`wgpu` computation and Vulkan commands through `ash`, on a GPU in software, are among them.
 
 **Limits.** `check` refuses only 62 % of the wrong programs in rustc's tests. On a real Windows, only the test programs have run, not
 yet the app. No debug information. The image that later builds start from takes 4.7 GB for this app, and up to 10 GB of free space.

@@ -13,6 +13,17 @@
    },
    "tests_passed": 89
   },
+  "ash": {
+   "rev": "b724b78dac8d83879ed7a1aad2b91bb9f2beb5cf",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 88
+  },
   "async-trait": {
    "rev": "0a876de6c5c2fb81d86e7a26090142ab4fbeeb5e",
    "levels": {
@@ -45,6 +56,17 @@
     "edit": "pass"
    },
    "tests_passed": 519
+  },
+  "bumpalo": {
+   "rev": "9b301879f9c53ea2403d474187668fc1a46f3a1c",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 73
   },
   "bytemuck": {
    "rev": "f363643e951a7ac9e4b9921de982f2b0918902e3",
@@ -101,6 +123,59 @@
    },
    "tests_passed": 7
   },
+  "dashmap": {
+   "rev": "9b8e85286c6a013bbfb90ba985a3222f59d097fa",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 21
+  },
+  "diesel": {
+   "rev": "2010fbd64a768bab9fb01882c35f59e5abc1d855",
+   "levels": {
+    "build": "fail",
+    "check": "fail",
+    "smoke": "fail",
+    "test": "fail",
+    "edit": "fail"
+   }
+  },
+  "egui": {
+   "rev": "4c9460b644b27168d16fdadf646f4390aab2250f",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "skip"
+   },
+   "tests_passed": 219
+  },
+  "encase": {
+   "rev": "6e665772056879ec51533c74bf97e9f5b7cb49f1",
+   "levels": {
+    "build": "fail",
+    "check": "pass",
+    "smoke": "fail",
+    "test": "fail",
+    "edit": "fail"
+   }
+  },
+  "euclid": {
+   "rev": "656bf45539746c2c96e3046b5998a8611501f6a3",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 268
+  },
   "fd": {
    "rev": "b2a287b3993768e0ec52f0852916917f23fb2a38",
    "levels": {
@@ -122,6 +197,61 @@
     "edit": "pass"
    },
    "tests_passed": 111
+  },
+  "geo": {
+   "rev": "ffe3733647fb6f4362b3abfc96611d21982d82a8",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "fail",
+    "edit": "pass"
+   },
+   "tests_passed": 416
+  },
+  "geojson": {
+   "rev": "f6eafedf98f385b2be77c3ba3f18b258ea7db00b",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 116
+  },
+  "glam": {
+   "rev": "d902673a966c181f5422b6e9b8ee3acf4f722fef",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 4
+  },
+  "gpu-allocator": {
+   "rev": "3d4466e3331c43d1f85b937b775427b07d7a32fe",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 1
+  },
+  "h3o": {
+   "rev": "797cb97c94c44ab90f531a5b78519d6398a5846b",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 891
   },
   "hashbrown": {
    "rev": "838464314d0fac9e797c9dc1da99e5a4c07c54ae",
@@ -210,6 +340,17 @@
    },
    "tests_passed": 2593
   },
+  "las": {
+   "rev": "2b2fd08f096375dc4acc53e5c31da6c4e8ca9b7d",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 325
+  },
   "log": {
    "rev": "a46450ba763280c29d35b53aa8ad0ff1fc1d78d0",
    "levels": {
@@ -232,6 +373,17 @@
    },
    "tests_passed": 1
   },
+  "lyon": {
+   "rev": "e889d5657faf463999f826a3260f91276394fb20",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 296
+  },
   "memchr": {
    "rev": "9a179612d1a534ccd33546b9b21b44cc4ab3dfa6",
    "levels": {
@@ -242,6 +394,17 @@
     "edit": "pass"
    },
    "tests_passed": 143
+  },
+  "mimalloc": {
+   "rev": "abcd2be6171e89190f8087fcaccf001d8bd5bc96",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 10
   },
   "naga": {
    "rev": "c1581b33f57e9fa48a2fa9dcaa2f7d367abd4951",
@@ -286,6 +449,16 @@
    },
    "tests_passed": 103
   },
+  "parry": {
+   "rev": "3383f51cbbe9af70565427e7a66c605e1557c1fc",
+   "levels": {
+    "build": "fail",
+    "check": "fail",
+    "smoke": "fail",
+    "test": "fail",
+    "edit": "fail"
+   }
+  },
   "pest": {
    "rev": "03e6e143181f349edae53c0d3b914de30c13a5be",
    "levels": {
@@ -296,6 +469,27 @@
     "edit": "pass"
    },
    "tests_passed": 458
+  },
+  "postcard": {
+   "rev": "f02e1047fb7fcab023000aa63ffca06fea44836e",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 62
+  },
+  "pyo3": {
+   "rev": "f168538672f2c32e32f7c1b702a502ee92de1edf",
+   "levels": {
+    "build": "fail",
+    "check": "fail",
+    "smoke": "fail",
+    "test": "fail",
+    "edit": "fail"
+   }
   },
   "rand": {
    "rev": "27ff4cb7ced3122a1f677fc248c1a07e59ddc8cd",
@@ -350,6 +544,17 @@
     "edit": "pass"
    }
   },
+  "ring": {
+   "rev": "9487a8c68742fb339487dfb79d123624a4942e2c",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 95
+  },
   "ripgrep": {
    "rev": "669cb4c755db20b26c3af3d923c042ae224c7496",
    "levels": {
@@ -360,6 +565,39 @@
     "edit": "pass"
    },
    "tests_passed": 1084
+  },
+  "rkyv": {
+   "rev": "8db673416b5489f39793e654145ceb938d652c84",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 180
+  },
+  "rspirv": {
+   "rev": "8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 84
+  },
+  "rstar": {
+   "rev": "940b2b5d37557a2597e0e29462c5ccee12bd6050",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 74
   },
   "ruff-parser": {
    "rev": "9c57bfb5156c57d704518ceee4fbbc39545a5ace",
@@ -514,6 +752,17 @@
    },
    "tests_passed": 1446
   },
+  "ultraviolet": {
+   "rev": "da30e84ecf312308a431d35fa2ae147f82f528a4",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 11
+  },
   "url": {
    "rev": "ad1c66cbff6e318393d872641e30589ff9687b9c",
    "levels": {
@@ -525,6 +774,38 @@
    },
    "tests_passed": 74
   },
+  "vello": {
+   "rev": "628e75b681b5b5710432fe6b474c252807ec7c19",
+   "levels": {
+    "build": "fail",
+    "check": "fail",
+    "smoke": "fail",
+    "test": "fail",
+    "edit": "fail"
+   }
+  },
+  "wgpu": {
+   "rev": "c1581b33f57e9fa48a2fa9dcaa2f7d367abd4951",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "skip"
+   },
+   "tests_passed": 56
+  },
+  "wide": {
+   "rev": "af1f0e869cbd7873695a5ce91ad4f136c412c108",
+   "levels": {
+    "build": "pass",
+    "check": "pass",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 2
+  },
   "winnow": {
    "rev": "21b3ab2535a675768a170a851efda83253b9eb21",
    "levels": {
@@ -535,6 +816,17 @@
     "edit": "pass"
    },
    "tests_passed": 320
+  },
+  "zlib-rs": {
+   "rev": "ead6f425b038de4a274cc51efafa9a968c5cc6cd",
+   "levels": {
+    "build": "pass",
+    "check": "fail",
+    "smoke": "pass",
+    "test": "pass",
+    "edit": "pass"
+   },
+   "tests_passed": 89
   },
   "zstd": {
    "rev": "6a8ecdfd1976fd433f789e263f257440f790d89f",
