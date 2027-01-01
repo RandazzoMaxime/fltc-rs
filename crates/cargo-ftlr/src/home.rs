@@ -271,7 +271,7 @@ fn done(records: &Path, r: std::io::Result<std::process::Output>) {
         Ok(r) if r.status.success() && has_image() => {
             std::fs::write(records.join("done"), mark()).unwrap_or_else(|e| fail(&format!("{}: {e}", records.display())))
         }
-        Ok(r) => fail(&format!("the library cannot be compiled\n{}{}", String::from_utf8_lossy(&r.stdout), String::from_utf8_lossy(&r.stderr))),
+        Ok(r) => fail(&format!("the library cannot be compiled ({})\n{}{}", r.status, String::from_utf8_lossy(&r.stdout), String::from_utf8_lossy(&r.stderr))),
         Err(e) => fail(&format!("ftlr does not start: {e}")),
     }
     eprintln!("     Library ready in {}", dir().display());
