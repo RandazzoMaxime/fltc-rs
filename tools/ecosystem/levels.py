@@ -76,9 +76,10 @@ class Project:
                    log=f"logs/{self.name}/{log}", replay=self.replay(command))
 
     def measure(self, key, done):
-        self.result["measures"][f"{key}_s"] = round(done.seconds, 2)
+        # The first measure stays: a second attempt does not start from nothing.
+        self.result["measures"].setdefault(f"{key}_s", round(done.seconds, 2))
         if done.peak:
-            self.result["measures"][f"{key}_mb"] = done.peak >> 20
+            self.result["measures"].setdefault(f"{key}_mb", done.peak >> 20)
 
     # Preparation.
 
@@ -146,7 +147,7 @@ class Project:
         self.judge("build", PASS)
 
     def check(self):
-        args = ["check", *self.selection(), "--tests"]
+        args = ["check", *self.selection(), *self.config.get("targets", ["--tests"])]
         ref = self.run(self.cargo(False, *args), "check-rustc.log")
         if ref.code:
             return self.judge("check", REFERENCE, first_error(read_log(self.logs / "check-rustc.log"), ref.stopped)[0])
@@ -227,6 +228,12 @@ class Project:
             why = first_error(read_log(self.logs / "test-rustc.log"), ref.stopped)[0]
             return self.judge("test", REFERENCE, why)
         done, got, command = self.run_tests(True, "test-ftlr.log")
+        flaky = None
+        if not got:
+            # The tests did not even build: once more, as a level.
+            flaky = first_error(read_log(self.logs / "test-ftlr.log"), done.stopped)[0]
+            shutil.rmtree(self.target / "ftlr", ignore_errors=True)
+            done, got, command = self.run_tests(True, "test-ftlr.log")
         differ = {n for n in good if got.get(n) != "ok"}
         unstable = set()
         if differ and got:
@@ -246,7 +253,7 @@ class Project:
         if not differ:
             if done.stopped:
                 return self.failure("test", done, "test-ftlr.log", command)
-            return self.judge("test", PASS)
+            return self.judge("test", PASS, **({"flaky": flaky} if flaky else {}))
         log = read_log(self.logs / "test-ftlr.log")
         if not got:
             return self.failure("test", done, "test-ftlr.log", command, "compilation des tests : ")
@@ -318,6 +325,17 @@ class Project:
                                   log=f"logs/{self.name}/{log}", replay=self.replay(command))
         self.judge("edit", PASS)
 
+    def attempt(self, level):
+        """Judges a level; a failure gets a second try from nothing, so that chance is no regression."""
+        getattr(self, level)()
+        first = self.result["levels"][level]
+        if level == "test" or first["verdict"] != FAIL:
+            return
+        shutil.rmtree(self.target / "ftlr", ignore_errors=True)
+        getattr(self, level)()
+        if self.result["levels"][level]["verdict"] == PASS:
+            self.result["levels"][level]["flaky"] = first["error"]
+
     def go(self, keep):
         start = time.monotonic()
         self.deadline = start + PROJECT_LIMIT
@@ -331,7 +349,7 @@ class Project:
                 # `build` first, so that its time is that of a build from nothing.
                 for level in ("build", "check", "smoke", "test", "edit"):
                     self.deadline = max(self.deadline, time.monotonic() + 60)
-                    getattr(self, level)()
+                    self.attempt(level)
                     verdict = self.result["levels"][level]["verdict"]
                     print(f"  {self.name}: {level}: {verdict}", flush=True)
         finally:

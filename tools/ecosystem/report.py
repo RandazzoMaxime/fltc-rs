@@ -99,6 +99,9 @@ def markdown(results, expected):
             lines += [f"### {i}. {len(g['projects'])} projet(s) : `{key.replace('`', '')}`", "", names, "",
                       f"Exemple ({first}) : {g['example']}", "",
                       f"Journal : `{detail.get('log', '?')}`. Rejouer : `{detail.get('replay', '?')}`", ""]
+    if flaky := [(n, level, v["flaky"]) for n, r in results.items() for level, v in r["levels"].items() if "flaky" in v]:
+        lines += ["", "## Réussis au second essai seulement", "", "Ils comptent comme réussis, mais c'est une faute à corriger.", ""]
+        lines += [f"- {n} `{level}` : {e}" for n, level, e in flaky]
     unstable = [(n, t) for n, r in results.items() for t in (r.get("tests") or {}).get("unstable", [])]
     if unstable:
         lines += ["", "## Tests instables, non comptés", ""] + [f"- {n} : {t}" for n, t in unstable[:50]]
