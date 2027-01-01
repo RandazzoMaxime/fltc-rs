@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "cargo-ftlr"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ftl-alloc",
  "ftl-check",
@@ -48,11 +48,11 @@ checksum = "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
 
 [[package]]
 name = "ftl-alloc"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "ftl-check"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ftl-expand",
  "ftl-lower",
@@ -63,7 +63,7 @@ dependencies = [
 
 [[package]]
 name = "ftl-expand"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ftl-alloc",
  "ftl-ir",
@@ -72,14 +72,14 @@ dependencies = [
 
 [[package]]
 name = "ftl-ir"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ftl-alloc",
 ]
 
 [[package]]
 name = "ftl-lint"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ftl-expand",
  "ftl-lower",
@@ -90,7 +90,7 @@ dependencies = [
 
 [[package]]
 name = "ftl-lower"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ftl-alloc",
  "ftl-expand",
@@ -104,7 +104,7 @@ dependencies = [
 
 [[package]]
 name = "ftl-opt"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ftl-alloc",
  "ftl-ir",
@@ -112,7 +112,7 @@ dependencies = [
 
 [[package]]
 name = "ftl-resolve"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ftl-alloc",
  "ftl-expand",
@@ -121,11 +121,11 @@ dependencies = [
 
 [[package]]
 name = "ftl-syntax"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "ftl-types"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ftl-alloc",
  "ftl-expand",
@@ -135,7 +135,7 @@ dependencies = [
 
 [[package]]
 name = "ftl-x64"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ftl-ir",
  "ftl-opt",
@@ -187,11 +187,11 @@ dependencies = [
 
 [[package]]
 name = "rustc-names"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "rustc_codegen_ftl"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ftl-ir",
  "ftl-opt",
