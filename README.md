@@ -52,5 +52,7 @@ Mesures à froid : un à cinq passages. Méthode et détail : [31.12.2026](docs/
   fusionner, et ce qui est livré se construit avec rustc.
 - Depuis Linux ou WSL, `--target x86_64-pc-windows-msvc` ou `-gnu` donne un `.exe` ([docs/windows.md](docs/windows.md)).
 
+Sur 50 projets open source connus, 230 niveaux sur 250 donnent la même chose que rustc (01.01.2027, [docs/ci.md](docs/ci.md)).
+
 La suite : [ROADMAP.md](ROADMAP.md). Fonctionnement : [docs/how-it-works.md](docs/how-it-works.md). Mode d'emploi d'origine : [docs/README-ftlr.md](docs/README-ftlr.md).
 Licences : [NOTICE.md](NOTICE.md).
