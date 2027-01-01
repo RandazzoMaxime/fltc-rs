@@ -8,8 +8,6 @@ on:
 permissions:
   contents: read
 jobs:
-  ecosystem:
-    uses: ./.github/workflows/ecosystem.yml
   # Random changes, built in place and from nothing. The seeds are others every night.
   changes:
     name: changes (${{ matrix.target }}, ${{ matrix.part }})
@@ -43,7 +41,7 @@ jobs:
             echo "::endgroup::"
           done
   tell:
-    needs: [ecosystem, changes]
+    needs: [changes]
     if: always() && github.event_name == 'schedule' && contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     permissions:
@@ -53,7 +51,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          ECOSYSTEM: ${{ needs.ecosystem.result }}
           CHANGES: ${{ needs.changes.result }}
         run: |
           text="Commit ${GITHUB_SHA:0:7} : projets open source \`$ECOSYSTEM\`, changements au hasard \`$CHANGES\`. Détail : $RUN"

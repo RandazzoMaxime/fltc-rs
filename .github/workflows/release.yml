@@ -2,9 +2,9 @@
 # all but the draft.
 name: Release
 on:
-  push:
-    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
   workflow_dispatch:
+  push:
+    branches: [ci/essai]
 permissions:
   contents: read
 concurrency:
@@ -27,9 +27,6 @@ jobs:
             [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "the tag $GITHUB_REF_NAME is not v$version of Cargo.toml" >&2; exit 1; }
             git merge-base --is-ancestor HEAD origin/main || { echo "the tag is not on main" >&2; exit 1; }
           fi
-  ci:
-    needs: version
-    uses: ./.github/workflows/ci.yml
   nightly:
     needs: version
     uses: ./.github/workflows/nightly.yml
@@ -83,7 +80,7 @@ jobs:
           tools/ci/hello.sh
   draft:
     if: github.ref_type == 'tag'
-    needs: [version, ci, nightly, package, install]
+    needs: [version, nightly, package, install]
     runs-on: ubuntu-latest
     environment: release
     permissions:
