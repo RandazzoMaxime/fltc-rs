@@ -1,0 +1,105 @@
+# A tag `v1.2.3` makes a draft of a release once everything passes; a person publishes it. By hand it is a rehearsal:
+# all but the draft.
+name: Release
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "the tag $GITHUB_REF_NAME is not v$version of Cargo.toml" >&2; exit 1; }
+            git merge-base --is-ancestor HEAD origin/main || { echo "the tag is not on main" >&2; exit 1; }
+          fi
+  ci:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+  nightly:
+    needs: version
+    uses: ./.github/workflows/nightly.yml
+    permissions:
+      contents: read
+      issues: write
+  package:
+    needs: version
+    # An older system, so that the programs run on newer ones.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.101 --profile minimal --component llvm-tools && rustup default 1.101
+      - run: tools/ci/package.sh "$VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: target/release-files
+          if-no-files-found: error
+  install:
+    name: install (${{ matrix.image }})
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:22.04", "debian:12", "fedora:latest"]
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      # As somebody would who has nothing of it yet.
+      - shell: bash
+        run: |
+          if command -v apt-get; then apt-get update -q && apt-get install -qy curl gcc libc6-dev xz-utils; else dnf install -qy curl gcc tar xz; fi
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.101
+          . "$HOME/.cargo/env"
+          (cd release && sha256sum -c SHA256SUMS)
+          tar xzf release/*.tar.gz --strip-components 1 -C "$HOME/.cargo/bin" --wildcards '*/cargo-ftlr' '*/ftlr'
+          tools/ci/hello.sh
+  draft:
+    if: github.ref_type == 'tag'
+    needs: [version, ci, nightly, package, install]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      # Lets anybody check where the files were made: gh attestation verify FILE --repo OWNER/NAME
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/*.tar.gz
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag --generate-notes --title "$GITHUB_REF_NAME"

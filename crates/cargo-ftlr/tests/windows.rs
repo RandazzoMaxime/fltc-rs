@@ -95,15 +95,8 @@ fn check_and_build_for_windows() {
     }
 }
 
-/// Programs of `tests/programs` that cannot say the same under Windows, and why.
-const OTHERWISE: [(&str, &str); 3] = [
-    ("assembly", "its assembly reads the registers of System V, with rustc as well"),
-    ("overflow_in_the_library", "paths of the library have `\\` where the toolchain was built on Windows"),
-    ("variable_arguments", "ftlr has no functions with `...` for Windows"),
-];
-
-/// Only for `-msvc`.
-const NOT_WITH_MSVC: (&str, &str) = ("traits_and_enums", "it calls `printf`, which is only inline there: rustc cannot link it");
+/// Programs of `tests/programs` that cannot say the same under Windows, each with a target and why.
+const OTHERWISE: &str = include_str!("../../../tests/programs/not-on-windows.txt");
 
 #[test]
 fn programs_do_the_same_under_wine() {
@@ -122,7 +115,10 @@ fn programs_for(triple: &str) {
     assert!(built.status.success());
     let package = root.join("tests/programs");
     let to = target.join("programs-windows");
-    let left_out = |n: &str| OTHERWISE.iter().any(|o| o.0 == n) || triple.ends_with("msvc") && n == NOT_WITH_MSVC.0;
+    let left_out = |n: &str| {
+        let of = |l: &str| matches!(l.splitn(3, ' ').collect::<Vec<_>>()[..], [name, t, _] if name == n && (t == "*" || t == triple));
+        OTHERWISE.lines().any(of)
+    };
     let mut names: Vec<String> = std::fs::read_dir(package.join("src/bin"))
         .unwrap()
         .map(|e| e.unwrap().path().file_stem().unwrap().to_str().unwrap().to_string())

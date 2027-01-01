@@ -1,0 +1,62 @@
+# The long checks, and an issue that says what got worse.
+name: Nightly
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  ecosystem:
+    uses: ./.github/workflows/ecosystem.yml
+  # Random changes, built in place and from nothing. The seeds are others every night.
+  changes:
+    name: changes (${{ matrix.target }}, ${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [host, x86_64-pc-windows-gnu]
+        part: [1, 2, 3]
+    env:
+      TARGET: ${{ matrix.target }}
+      PART: ${{ matrix.part }}
+      WINEPREFIX: /tmp/wine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.101 --profile minimal --target x86_64-pc-windows-gnu && rustup default 1.101
+      - if: matrix.target != 'host'
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends mingw-w64 wine wine64
+      - run: cargo build --release --locked --bins -p cargo-ftlr
+      - run: |
+          options=(--steps 40 --rustc 10)
+          [ "$TARGET" = host ] || options+=(--target "$TARGET")
+          for n in 1 2 3; do
+            seed=$((GITHUB_RUN_NUMBER * 100 + PART * 10 + n))
+            echo "::group::seed $seed"
+            python3 tools/changes.py "${options[@]}" --seed "$seed" --dir "$RUNNER_TEMP/changes"
+            rm -rf "$RUNNER_TEMP/changes/$seed"*
+            echo "::endgroup::"
+          done
+  tell:
+    needs: [ecosystem, changes]
+    if: always() && github.event_name == 'schedule' && contains(needs.*.result, 'failure')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ECOSYSTEM: ${{ needs.ecosystem.result }}
+          CHANGES: ${{ needs.changes.result }}
+        run: |
+          text="Commit ${GITHUB_SHA:0:7} : projets open source \`$ECOSYSTEM\`, changements au hasard \`$CHANGES\`. Détail : $RUN"
+          gh label create nuit --color B60205 --description "Contrôles de nuit en échec" 2>/dev/null || true
+          open=$(gh issue list --label nuit --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then gh issue comment "$open" --body "$text"; else gh issue create --title "Contrôles de nuit en échec" --label nuit --body "$text"; fi

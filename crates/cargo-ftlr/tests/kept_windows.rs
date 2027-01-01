@@ -142,6 +142,12 @@ fn find(dir: &Path, name: &str) -> Option<std::path::PathBuf> {
     None
 }
 
+/// Where the programs go, each with what it has to say, to run them on a Windows that is elsewhere: see
+/// `tools/ci/windows.py`. They are not run here then, and Wine is not needed.
+fn elsewhere() -> Option<std::path::PathBuf> {
+    std::env::var_os("KEPT_WINDOWS_TO").map(Into::into)
+}
+
 fn missing(triple: &str) -> Option<String> {
     if !triple.contains("windows") {
         return None;
@@ -151,7 +157,8 @@ fn missing(triple: &str) -> Option<String> {
         return Some(format!("the target {triple} is not installed"));
     }
     let linker = if triple.ends_with("msvc") { "lld-link" } else { "x86_64-w64-mingw32-gcc" };
-    if let Some(p) = ["wine", linker].into_iter().find(|p| !Command::new(p).arg("--version").output().is_ok_and(|o| o.status.success())) {
+    let wine = if elsewhere().is_some() { linker } else { "wine" };
+    if let Some(p) = [wine, linker].into_iter().find(|p| !Command::new(p).arg("--version").output().is_ok_and(|o| o.status.success())) {
         return Some(format!("`{p}` is not there"));
     }
     let said = ["LIB", "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS"].into_iter().any(|v| std::env::var_os(v).is_some());
@@ -208,8 +215,17 @@ fn kept_builds_for_windows() {
             c
         };
         let exe = dir.join(format!("target/ftlr/{triple}/debug/kw{}", if triple.contains("windows") { ".exe" } else { "" }));
+        let kept = std::cell::Cell::new(0);
         let build = || {
             let said = String::from_utf8_lossy(&good(&mut ftlr(&["build", "--target", triple])).stderr).into_owned();
+            if let Some(to) = elsewhere().filter(|_| triple.contains("windows")) {
+                let (to, says) = (to.join(triple).join("kept"), expect());
+                std::fs::create_dir_all(&to).unwrap();
+                std::fs::copy(&exe, to.join(format!("{:02}.exe", kept.get()))).unwrap();
+                std::fs::write(to.join(format!("{:02}.txt", kept.get())), &says).unwrap();
+                kept.set(kept.get() + 1);
+                return (says, said);
+            }
             let mut program = if triple.contains("windows") { Command::new("wine") } else { Command::new(&exe) };
             if triple.contains("windows") {
                 program.arg(&exe).env("WINEDEBUG", "-all");
@@ -261,7 +277,7 @@ fn kept_builds_for_windows() {
         let (_, said) = build();
         assert!(!without_cargo(&said), "{triple}: {} changed, and cargo was not asked:\n{said}", made.display());
         // With a runner only cargo knows how to start the program.
-        if triple.contains("windows") {
+        if triple.contains("windows") && elsewhere().is_none() {
             text = text.replacen("println!(\"tables ", "println!(\"table ", 1);
             write("src/main.rs", &text);
             let mut c = ftlr(&["run", "--target", triple]);

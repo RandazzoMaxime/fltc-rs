@@ -1,0 +1,65 @@
+# Programs that ftlr builds for Windows, run on a real one and compared with those of rustc.
+name: Windows
+on:
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  build:
+    name: build on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TARGET: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.101 --profile minimal --target "$TARGET" && rustup default 1.101
+      - if: inputs.target == 'x86_64-pc-windows-gnu'
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends mingw-w64
+      - if: inputs.target == 'x86_64-pc-windows-msvc'
+        env:
+          XWIN_ACCEPT_LICENSE: "1"
+          XWIN_ARCH: x86_64
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends lld clang llvm
+          command -v clang-cl || sudo ln -s "$(command -v clang)" /usr/local/bin/clang-cl
+          cargo install --locked cargo-xwin@0.24.2
+          # `env` fetches what it names. What it sets goes to the next steps.
+          env -0 | sort -z > before
+          eval "$(cargo xwin env --target "$TARGET")"
+          env -0 | sort -z > after
+          comm -z -13 before after | tr '\0' '\n' | grep -E '^[A-Za-z_0-9]+=' | grep -vE '^(PATH|_)=' >> "$GITHUB_ENV"
+      - run: cargo build --release --locked --bins -p cargo-ftlr
+      - run: python3 tools/ci/windows.py build "$TARGET" --ftlr target/release --out programs
+      # Programs that were changed in place, step by step.
+      - run: cargo test --release --locked -p cargo-ftlr --test kept_windows
+        env:
+          KEPT_WINDOWS_TO: ${{ github.workspace }}/programs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: programs-${{ inputs.target }}
+          path: programs
+          if-no-files-found: error
+          retention-days: 1
+  run:
+    name: run on Windows
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: programs-${{ inputs.target }}
+          path: programs
+      - run: python tools/ci/windows.py run programs
+        env:
+          PYTHONUTF8: "1"

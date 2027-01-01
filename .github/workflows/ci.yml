@@ -1,33 +1,84 @@
+# What every change has to pass. `all` stands for the whole in the rules of the branch.
 name: CI
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 env:
   CARGO_TERM_COLOR: always
+  RUST_VERSION: "1.101"
 jobs:
-  test:
+  lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
+      - run: cargo fmt --check
+      - run: cargo clippy --release --locked --all-targets -- -D warnings
+      - run: python3 -m unittest discover -s tools -p 'test_*.py'
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         rust: ["1.101", stable]
     steps:
-      - uses: actions/checkout@v4
-      - run: rustup toolchain install ${{ matrix.rust }} --profile minimal --component rustfmt,clippy
-      - run: rustup default ${{ matrix.rust }}
-      - run: cargo fmt --check
-      - run: cargo clippy --release --all-targets -- -D warnings
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install ${{ matrix.rust }} --profile minimal && rustup default ${{ matrix.rust }}
       # Compiles small programs with rustc and with ftlr, and compares what they do.
-      - run: cargo test --release
+      - run: cargo test --release --locked
       # What people install, on a package that is not in the tests.
-      - run: cargo install --profile dist --path crates/cargo-ftlr
-      - run: |
-          cargo new --name hello "$RUNNER_TEMP/hello"
-          cd "$RUNNER_TEMP/hello"
-          cargo add serde --features derive
-          cargo add serde_json
-          echo '#[derive(serde::Serialize)] struct A { b: u8 } fn main() { println!("{}", serde_json::to_string(&A { b: 5 }).unwrap()); }' > src/main.rs
-          test "$(cargo ftlr run)" = '{"b":5}'
+      - run: cargo install --locked --profile dist --path crates/cargo-ftlr
+      - run: tools/ci/hello.sh
+
+  # Programs for Windows, made on Linux and run on a real Windows.
+  windows-gnu:
+    uses: ./.github/workflows/windows.yml
+    with:
+      target: x86_64-pc-windows-gnu
+  # The libraries of Microsoft are only fetched once the owner of the repository has accepted their license: see docs/ci.md.
+  windows-msvc:
+    if: vars.MICROSOFT_LICENSE == 'accepted'
+    uses: ./.github/workflows/windows.yml
+    with:
+      target: x86_64-pc-windows-msvc
+
+  # How much of ftlr itself works on systems that it does not run on yet; less than before fails.
+  port:
+    name: port (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.101 --profile minimal && rustup default 1.101
+      - run: python3 tools/ci/port.py
+        env:
+          PYTHONUTF8: "1"
+
+  all:
+    if: always()
+    needs: [lint, linux, windows-gnu, windows-msvc, port]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: echo "$RESULTS" | jq -e 'all(.[]; .result == "success" or .result == "skipped") and .linux.result == "success" and .lint.result == "success"'
