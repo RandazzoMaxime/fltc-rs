@@ -77,9 +77,8 @@ impl Tokens {
 /// Interned names. The keywords come first, so that their numbers are constants.
 pub struct Names {
     table: Vec<u32>,
-    ends: Vec<u32>,
     hashes: Vec<u32>,
-    text: Vec<u8>,
+    text: Vec<Box<str>>,
 }
 
 macro_rules! keywords {
@@ -106,10 +105,10 @@ keywords! {
 
 impl Default for Names {
     fn default() -> Self {
-        let mut n = Names { table: vec![0; 1 << 12], ends: vec![0], hashes: vec![], text: vec![] };
+        let mut n = Names { table: vec![0; 1 << 12], hashes: vec![], text: vec![] };
         for k in kw::ALL {
             let k = k.strip_suffix('_').unwrap();
-            n.intern(if k == "underscore" { b"_" } else { k.as_bytes() });
+            n.intern(if k == "underscore" { "_" } else { k });
         }
         n
     }
@@ -117,10 +116,10 @@ impl Default for Names {
 
 impl Names {
     pub fn get(&self, k: u32) -> &str {
-        std::str::from_utf8(self.bytes(k)).unwrap()
+        self.text[k as usize].as_ref()
     }
     fn bytes(&self, k: u32) -> &[u8] {
-        &self.text[self.ends[k as usize] as usize..self.ends[k as usize + 1] as usize]
+        self.get(k).as_bytes()
     }
     pub fn len(&self) -> usize {
         self.hashes.len()
@@ -154,7 +153,6 @@ impl Names {
     }
     /// Makes room for more: one `part`th of what there is.
     pub fn reserve(&mut self, part: usize) {
-        self.ends.reserve(self.ends.len() / part);
         self.hashes.reserve(self.hashes.len() / part);
         self.text.reserve(self.text.len() / part);
     }
@@ -162,15 +160,14 @@ impl Names {
     pub fn find(&self, s: &[u8]) -> Option<u32> {
         self.slot(s, Self::hash(s)).ok()
     }
-    pub fn intern(&mut self, s: &[u8]) -> u32 {
-        let h = Self::hash(s);
-        let at = match self.slot(s, h) {
+    pub fn intern(&mut self, s: &str) -> u32 {
+        let h = Self::hash(s.as_bytes());
+        let at = match self.slot(s.as_bytes(), h) {
             Ok(k) => return k,
             Err(at) => at,
         };
         self.hashes.push(h);
-        self.text.extend_from_slice(s);
-        self.ends.push(self.text.len() as u32);
+        self.text.push(s.into());
         self.table[at] = self.hashes.len() as u32;
         if self.hashes.len() * 2 > self.table.len() {
             let size = self.table.len() * 4;
@@ -333,7 +330,7 @@ pub fn lex(src: &str, base: u32, names: &mut Names) -> Result<Tokens, Error> {
                 } else if CLASS[at(p + 1) as usize] == START {
                     let raw = s[p + 1..].starts_with(b"r#") && CLASS[at(p + 3) as usize] == START;
                     p = word(p + 1 + 2 * raw as usize);
-                    data = names.intern(&s[from..p]);
+                    data = names.intern(&src[from..p]);
                     LIFETIME
                 } else {
                     return err("a stray quote");
@@ -362,7 +359,7 @@ pub fn lex(src: &str, base: u32, names: &mut Names) -> Result<Tokens, Error> {
                         p = word(p + 1);
                         // `r#type` is a name of its own; `r#name` is the same as `name`. `gen` is a
                         // name in older crates, which newer ones write as `r#gen`.
-                        let k = names.intern(&s[from + 2..p]);
+                        let k = names.intern(&src[from + 2..p]);
                         data = if k < kw::ALL.len() as u32
                             && !matches!(
                                 k,
@@ -379,20 +376,20 @@ pub fn lex(src: &str, base: u32, names: &mut Names) -> Result<Tokens, Error> {
                                     | kw::k_
                                     | kw::gen_
                             ) {
-                            names.intern(&s[from..p])
+                            names.intern(&src[from..p])
                         } else {
                             k
                         };
                         IDENT
                     } else {
-                        data = names.intern(w);
+                        data = names.intern(&src[from..p]);
                         IDENT
                     }
                 } else if (q == b'"' && matches!(w, b"b" | b"c")) || (q == b'\'' && w == b"b") {
                     p = quoted(p + 1, q)?;
                     TEXT
                 } else {
-                    data = names.intern(w);
+                    data = names.intern(&src[from..p]);
                     IDENT
                 }
             }

@@ -69,7 +69,7 @@ pub fn parse_signatures(src: &str, base: u32, how: As, old: bool, names: &mut Na
 fn parsed(src: &str, base: u32, how: As, old: bool, names: &mut Names, signatures: bool) -> R<Ast> {
     let mut t = crate::lex::lex(src, base, names)?;
     if old {
-        let raw = [(kw::async_, "r#async"), (kw::await_, "r#await"), (kw::try_, "r#try")].map(|w| (w.0, names.intern(w.1.as_bytes())));
+        let raw = [(kw::async_, "r#async"), (kw::await_, "r#await"), (kw::try_, "r#try")].map(|w| (w.0, names.intern(w.1)));
         for k in (0..t.len()).filter(|&k| t.kind[k] == IDENT) {
             if let Some(w) = raw.iter().find(|w| w.0 == t.data[k]) {
                 t.data[k] = w.1;

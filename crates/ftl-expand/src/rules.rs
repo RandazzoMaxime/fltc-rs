@@ -806,7 +806,7 @@ impl Writer<'_> {
                             _ => s.push_str(text_of(self.text, t.start[k]).trim_matches('"')),
                         }
                     }
-                    let name = self.names.intern(s.as_bytes());
+                    let name = self.names.intern(&s);
                     self.out.push(IDENT, u32::MAX / 2, name, self.from);
                 }
                 T::Concat(_) => {}

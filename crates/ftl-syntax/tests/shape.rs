@@ -159,3 +159,14 @@ fn tokens() {
     fails("\"a");
     fails("/* /* */");
 }
+
+#[test]
+fn unicode_names() {
+    use ftl_syntax::lex::{IDENT, LIFETIME};
+    let mut names = Names::default();
+    let tokens = ftl_syntax::lex::lex("é + 漢字; 'α", 0, &mut names).unwrap();
+    let found: Vec<&str> = (0..tokens.len()).filter(|&k| matches!(tokens.kind[k], IDENT | LIFETIME)).map(|k| names.get(tokens.data[k])).collect();
+    assert_eq!(found, ["é", "漢字", "'α"]);
+    let k = names.find("é".as_bytes()).unwrap();
+    assert_eq!(names.get(k), "é");
+}

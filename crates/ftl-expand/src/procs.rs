@@ -3,6 +3,7 @@
 //! its macros: `#[ftl_proc(derive, 0)] #[macro_export] macro_rules! Serialize { () => {} }`.
 
 use std::collections::{HashMap, HashSet};
+use std::hash::{BuildHasherDefault, Hasher};
 use std::io::Write;
 use std::ops::Range;
 
@@ -666,7 +667,7 @@ impl Session {
         // What the macro itself writes is in the edition of its crate.
         let own = self.crates[self.macros[id as usize].krate as usize].unit.edition;
         self.editions.push((base, own));
-        let (open, close) = (self.names.intern(b"__ftl_open"), self.names.intern(b"__ftl_close"));
+        let (open, close) = (self.names.intern("__ftl_open"), self.names.intern("__ftl_close"));
         let mut spans = spans.iter();
         // Whether each open group is written.
         let mut groups = vec![];
@@ -945,4 +946,29 @@ impl crate::Crate {
     }
 }
 
-pub type Imports<K> = HashMap<K, Vec<Vec<u32>>>;
+#[derive(Default)]
+pub struct Fx(u64);
+impl Hasher for Fx {
+    fn write(&mut self, bytes: &[u8]) {
+        let (words, rest) = bytes.as_chunks::<8>();
+        words.iter().for_each(|w| self.write_u64(u64::from_le_bytes(*w)));
+        rest.iter().for_each(|&b| self.write_u32(b as u32));
+    }
+    fn write_u8(&mut self, x: u8) {
+        self.write_u64(x as u64);
+    }
+    fn write_u32(&mut self, x: u32) {
+        self.write_u64(x as u64);
+    }
+    fn write_u64(&mut self, x: u64) {
+        self.0 = (self.0.rotate_left(5) ^ x).wrapping_mul(0x517c_c1b7_2722_0a95);
+    }
+    fn write_usize(&mut self, x: usize) {
+        self.write_u64(x as u64);
+    }
+    fn finish(&self) -> u64 {
+        self.0.rotate_left(26)
+    }
+}
+
+pub type Imports<K> = HashMap<K, Vec<Vec<u32>>, BuildHasherDefault<Fx>>;
