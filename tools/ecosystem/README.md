@@ -66,6 +66,17 @@ An entry in [projects.toml](projects.toml):
 If the repository has no `Cargo.lock`, fix one in `locks/NAME.lock` (`cargo generate-lockfile`). Then `run NAME`: no level should be `⊘`, and
 `accept` writes its state down.
 
+## Your own list
+
+With `ECO_LIST=DIR`, all commands use the list in `DIR` instead of this one: `projects.toml`, and where needed `locks/`, `smoke/` and
+`expected.json`, which `accept` writes there. So you can hold ftlr against your own projects, public or not, without a word about them in
+this repository:
+
+    ECO_LIST=~/my-list tools/ecosystem.py run --out ~/my-list/out
+
+`repo` can be the path of a local clone. Results name your projects and quote their errors: keep `--out` outside this repository, and do
+not paste a report of private code into an issue.
+
 ## Safety
 
 This bench runs code of others. The projects only get a short list of environment variables, never a secret, and their `HOME`, Cargo cache

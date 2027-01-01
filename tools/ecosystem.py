@@ -6,7 +6,8 @@
     tools/ecosystem.py report DIR... [--markdown FILE] [--complete]
     tools/ecosystem.py accept DIR... [--allow-worse REASON]
 
-`cargo-ftlr` and `rustc` are taken from PATH. Shards are numbered from 1. See tools/ecosystem/README.md.
+`cargo-ftlr` and `rustc` are taken from PATH. Shards are numbered from 1.
+ECO_LIST=DIR takes another list of projects, with its own score. See tools/ecosystem/README.md.
 """
 import argparse
 import os
