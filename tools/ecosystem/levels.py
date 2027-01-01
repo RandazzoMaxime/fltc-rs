@@ -8,7 +8,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from common import FAIL, FLAKY, HERE, LEVELS, PASS, REFERENCE, SCHEMA, SKIP, write_json
+from common import FAIL, FLAKY, LEVELS, LIST, PASS, REFERENCE, SCHEMA, SKIP, write_json
 from errors import first_error, parse_tests, read_log
 from proc import clean_env, kill_sessions, run
 
@@ -98,7 +98,7 @@ class Project:
         if self.config.get("submodules"):
             if self.run(["git", "submodule", "update", "--init", "--recursive", "--depth", "1"], "submodules.log").code:
                 return "submodules: " + first_error(read_log(self.logs / "submodules.log"))[0]
-        lock = HERE / "locks" / f"{self.name}.lock"
+        lock = LIST / "locks" / f"{self.name}.lock"
         if lock.exists():
             shutil.copy(lock, self.src / "Cargo.lock")
         elif not (self.src / "Cargo.lock").exists():
@@ -107,7 +107,7 @@ class Project:
             package = self.src / self.config["smoke"].get("dir", "")
             to = package / "examples" / "eco_smoke.rs"
             to.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(HERE / "smoke" / file, to)
+            shutil.copy(LIST / "smoke" / file, to)
             manifest = (package / "Cargo.toml").read_text(encoding="utf-8")
             if re.search(r"^autoexamples\s*=\s*false", manifest, re.MULTILINE):
                 (package / "Cargo.toml").write_text(manifest + '\n[[example]]\nname = "eco_smoke"\n', encoding="utf-8")

@@ -1,11 +1,13 @@
 """Lists, shards and verdicts of the ecosystem bench."""
 import json
+import os
 import tomllib
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-PROJECTS = HERE / "projects.toml"
-EXPECTED = HERE / "expected.json"
+# The list of projects, with its locks, programs and score: the one of this directory, or your own.
+LIST = Path(os.environ.get("ECO_LIST") or Path(__file__).parent).resolve()
+PROJECTS = LIST / "projects.toml"
+EXPECTED = LIST / "expected.json"
 SCHEMA = 1
 LEVELS = ("check", "build", "smoke", "test", "edit")
 PASS, FAIL, SKIP, REFERENCE = "pass", "fail", "skip", "reference_fail"
