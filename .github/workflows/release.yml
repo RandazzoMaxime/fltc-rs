@@ -45,6 +45,7 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install 1.101 --profile minimal --component llvm-tools && rustup default 1.101
+      - run: uname -r; free -m; df -h / /tmp; sysctl vm.mmap_rnd_bits vm.max_map_count vm.overcommit_memory; ulimit -a; lscpu | head -20; cat /sys/kernel/mm/transparent_hugepage/enabled
       - run: tools/ci/package.sh "$VERSION"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
