@@ -79,9 +79,9 @@ def run(command, cwd, env, log, timeout, sessions, errors=None):
         while not finished.wait(0.1):
             peak = max(peak, _session_rss(child.pid))
             if time.monotonic() - start > timeout:
-                stopped = f"délai dépassé ({timeout:.0f} s)"
+                stopped = f"time limit passed ({timeout:.0f} s)"
             elif peak > MEMORY_LIMIT:
-                stopped = f"mémoire dépassée ({MEMORY_LIMIT >> 30} Go)"
+                stopped = f"memory limit passed ({MEMORY_LIMIT >> 30} GB)"
             if stopped:
                 kill_sessions({child.pid})
                 finished.wait(30)

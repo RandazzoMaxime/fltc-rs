@@ -17,8 +17,8 @@ impl Log for Print {
 fn main() {
     log::set_logger(&Print).unwrap();
     log::set_max_level(LevelFilter::Debug);
-    log::error!("boum {}", 1);
-    log::warn!(target: "ailleurs", "attention");
+    log::error!("boom {}", 1);
+    log::warn!(target: "elsewhere", "attention");
     log::info!("ok");
-    log::debug!("muet");
+    log::debug!("silent");
 }

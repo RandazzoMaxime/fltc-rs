@@ -5,5 +5,5 @@ fn main() {
         let back = zstd::stream::decode_all(&packed[..]).unwrap();
         println!("{level} {} {}", packed.len(), back == data);
     }
-    println!("{}", zstd::stream::decode_all(&b"pas du zstd"[..]).unwrap_err());
+    println!("{}", zstd::stream::decode_all(&b"not a zstd"[..]).unwrap_err());
 }

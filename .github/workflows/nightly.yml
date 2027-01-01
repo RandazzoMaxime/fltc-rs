@@ -56,7 +56,7 @@ jobs:
           ECOSYSTEM: ${{ needs.ecosystem.result }}
           CHANGES: ${{ needs.changes.result }}
         run: |
-          text="Commit ${GITHUB_SHA:0:7} : projets open source \`$ECOSYSTEM\`, changements au hasard \`$CHANGES\`. Détail : $RUN"
-          gh label create nuit --color B60205 --description "Contrôles de nuit en échec" 2>/dev/null || true
-          open=$(gh issue list --label nuit --state open --limit 1 --json number --jq '.[0].number // empty')
-          if [ -n "$open" ]; then gh issue comment "$open" --body "$text"; else gh issue create --title "Contrôles de nuit en échec" --label nuit --body "$text"; fi
+          text="Commit ${GITHUB_SHA:0:7}: open source projects \`$ECOSYSTEM\`, random changes \`$CHANGES\`. Details: $RUN"
+          gh label create nightly --color B60205 --description "Nightly checks fail" 2>/dev/null || true
+          open=$(gh issue list --label nightly --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then gh issue comment "$open" --body "$text"; else gh issue create --title "Nightly checks fail" --label nightly --body "$text"; fi

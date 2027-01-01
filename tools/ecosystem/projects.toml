@@ -1,5 +1,5 @@
-# Les projets du banc d'essai. Format : voir README.md.
-# `rev` est un commit précis ; les Cargo.lock qui manquent aux dépôts sont dans locks/.
+# The projects of the bench. Format: see README.md.
+# `rev` is one precise commit; the Cargo.lock that repositories lack are in locks/.
 [[project]]
 name = "itoa"
 repo = "https://github.com/dtolnay/itoa"
@@ -87,7 +87,7 @@ name = "thiserror"
 repo = "https://github.com/dtolnay/thiserror"
 rev = "1698c8cd0b4bc6e0fecc97b12470dac3711f72a0"  # 2.0.30
 size = "medium"
-skip = [{ test = "ui", exact = true, reason = "trybuild : compare les messages d'un autre compilateur" }]
+skip = [{ test = "ui", exact = true, reason = "trybuild: compares the messages of another compiler" }]
 smoke = { file = "thiserror.rs", runs = [[]] }
 edit = { file = "impl/src/expand.rs", after = "pub fn derive(input: &DeriveInput)" }
 
@@ -96,7 +96,7 @@ name = "async-trait"
 repo = "https://github.com/dtolnay/async-trait"
 rev = "0a876de6c5c2fb81d86e7a26090142ab4fbeeb5e"  # 0.1.96
 size = "small"
-skip = [{ test = "ui", exact = true, reason = "trybuild : compare les messages d'un autre compilateur" }]
+skip = [{ test = "ui", exact = true, reason = "trybuild: compares the messages of another compiler" }]
 smoke = { file = "async-trait.rs", runs = [[]] }
 edit = { file = "src/expand.rs", after = "pub fn expand(input: &mut Item, is_local: bool)" }
 
@@ -107,7 +107,7 @@ rev = "0233d417233589e5429d6235cacdb93d738d543a"  # v1.0.230
 size = "medium"
 packages = ["serde", "serde_test_suite"]
 features = ["serde/derive"]
-skip = [{ test = "ui", exact = true, reason = "trybuild : compare les messages d'un autre compilateur" }]
+skip = [{ test = "ui", exact = true, reason = "trybuild: compares the messages of another compiler" }]
 smoke = { file = "serde.rs", runs = [[]], package = "serde", dir = "serde" }
 edit = { file = "serde_derive/src/de.rs", after = "pub fn expand_derive_deserialize(" }
 
@@ -116,7 +116,7 @@ name = "serde-json"
 repo = "https://github.com/serde-rs/json"
 rev = "82d8261fa536e6a7866d4dd524dd1b92545f4495"  # v1.0.158
 size = "medium"
-skip = [{ test = "ui", exact = true, reason = "trybuild : compare les messages d'un autre compilateur" }]
+skip = [{ test = "ui", exact = true, reason = "trybuild: compares the messages of another compiler" }]
 smoke = { file = "serde-json.rs", runs = [[]] }
 edit = { file = "src/de.rs", after = "pub fn from_str<'a, T>(s: &'a str)", insert = "let _ = core::hint::black_box(0xec0u32);" }
 
@@ -125,10 +125,10 @@ name = "syn"
 repo = "https://github.com/dtolnay/syn"
 rev = "0b8f36e14fad6126c9ae96b24eb3bcc5eb9f3609"  # 3.0.15
 size = "medium"
-# `test` : exigé par la caisse de test que le paquet a en dépendance de développement.
+# `test`: needed by the test crate that the package has as a development dependency.
 features = ["full", "extra-traits", "test"]
 targets = ["--lib", "--test", "test_attribute", "--test", "test_derive_input", "--test", "test_generics", "--test", "test_grouping", "--test", "test_ident", "--test", "test_lit", "--test", "test_meta", "--test", "test_parse_buffer", "--test", "test_parse_quote", "--test", "test_parse_stream", "--test", "test_pat", "--test", "test_path", "--test", "test_punctuated", "--test", "test_receiver", "--test", "test_shebang", "--test", "test_size", "--test", "test_stmt", "--test", "test_token_trees", "--test", "test_ty", "--test", "test_visibility"]
-note = "les autres tests de syn demandent un compilateur nightly ou les crates privées de rustc"
+note = "the other tests of syn need a nightly compiler or the private crates of rustc"
 smoke = { file = "syn.rs", runs = [[]] }
 edit = { file = "src/lib.rs", after = "pub fn parse_file(mut content: &str)", insert = "let _ = core::hint::black_box(0xec0u32);" }
 
@@ -180,7 +180,7 @@ name = "clap"
 repo = "https://github.com/clap-rs/clap"
 rev = "54fac10c7b2287eed9eff478105f86dc69aaf0a4"  # v4.6.10
 size = "large"
-skip = [{ test = "ui_tests", reason = "compare des sorties de programmes construits par trycmd" }]
+skip = [{ test = "ui_tests", reason = "compares the output of programs that trycmd builds" }]
 smoke = { file = "clap.rs", runs = [[]] }
 edit = { file = "clap_builder/src/builder/command.rs", after = "pub fn try_get_matches_from<I, T>(", insert = "let _ = core::hint::black_box(0xec0u32);" }
 
@@ -215,7 +215,7 @@ rev = "5f927f6c821d0ced07a0e086e5f37251cab2a8c3"  # v0.35.0
 size = "large"
 smoke = { file = "nalgebra.rs", runs = [[]] }
 edit = { file = "src/linalg/lu.rs", after = "pub fn solve<R2: Dim, C2: Dim, S2>(", insert = "let _ = core::hint::black_box(0xec0u32);" }
-skip = [{ test = "trybuild", reason = "trybuild : compare les messages d'un autre compilateur" }]
+skip = [{ test = "trybuild", reason = "trybuild: compares the messages of another compiler" }]
 
 [[project]]
 name = "toml"

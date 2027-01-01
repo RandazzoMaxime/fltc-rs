@@ -1,77 +1,77 @@
 # Roadmap
 
-Le cap : être le compilateur de tous les jours, et laisser rustc construire ce qui est livré.
+The aim: to be the everyday compiler, and to leave to rustc what you ship.
 
-Les chiffres visés sont des cibles, pas des promesses. « Aujourd'hui » renvoie aux mesures du [README](README.md), sur une app de bureau de
-999 crates.
+The numbers aimed at are targets, not promises. "Today" refers to the measurements in the [README](README.md), on a desktop app of 999
+crates.
 
-## Étapes, dans l'ordre
+## Steps, in order
 
-### 1. Confiance
+### 1. Trust
 
-- [ ] Essayer sur un vrai Windows : app complète, paniques à travers du C++, `.exe` encore ouvert pendant un build.
-- [x] Construire chaque nuit une cinquantaine de projets open source connus, lancer leurs tests, et comparer à rustc : 230 niveaux sur 250 au
-  01.01.2027 ([docs/ci.md](docs/ci.md)).
+- [ ] Try it on a real Windows: a complete app, panics through C++, an `.exe` still open during a build. The test programs already run
+  there in CI.
+- [x] Build about fifty well-known open source projects every night, run their tests, and compare with rustc: 230 of 250 levels on
+  2027-01-01 ([docs/ci.md](docs/ci.md)).
 
-**Fini quand** 95 % de ces projets passent et que chaque échec a son ticket.
+**Done when** 95 % of these projects pass and each failure has its issue.
 
-### 2. Plus de cas lent courant
+### 2. No common slow case left
 
-- [ ] `derive` ajouté, et type neuf qui en porte un (20 à 40 s aujourd'hui).
-- [ ] Variante retirée ou changée, valeur d'un `static`, struct n-uplet.
-- [ ] `impl` d'un trait dont les méthodes sont appelées partout : `Display`, `Clone`, `Default`.
+- [ ] A `derive` that is added, and a new type that has one (20 to 40 s today).
+- [ ] A variant that is removed or changed, the value of a `static`, a tuple struct.
+- [ ] An `impl` of a trait whose methods are called everywhere: `Display`, `Clone`, `Default`.
 
-**Fini quand** 95 % des modifications réelles prennent moins de 3 s, pour Linux et pour Windows.
+**Done when** 95 % of real changes take less than 3 s, for Linux and for Windows.
 
-### 3. Débogage
+### 3. Debugging
 
-- [ ] Numéros de ligne dans les traces et les profileurs.
-- [ ] Variables dans le débogueur.
-- [ ] Noms des fonctions dans les traces `-msvc`.
+- [ ] Line numbers in backtraces and profilers.
+- [ ] Variables in the debugger.
+- [ ] Function names in `-msvc` backtraces.
 
-**Fini quand** un point d'arrêt posé dans l'éditeur s'arrête au bon endroit.
+**Done when** a breakpoint set in the editor stops in the right place.
 
-### 4. Un `check` digne de confiance
+### 4. A `check` to rely on
 
-- [ ] Attraper plus d'erreurs, famille par famille, mesuré sur les tests de rustc.
-- [ ] Le brancher dans les éditeurs.
+- [ ] Catch more errors, one family after another, measured on rustc's tests.
+- [ ] Connect it to editors.
 
-**Fini quand** 85 % des programmes faux sont refusés (62 % aujourd'hui), toujours presque sans faux refus.
+**Done when** 85 % of wrong programs are refused (62 % today), still with almost no correct one refused.
 
-### 5. Plus léger
+### 5. Lighter
 
-- [ ] Image de reprise de 2 à 3 Go (4,7 Go aujourd'hui), par exemple sans le texte ni les arbres des crates de crates.io.
-- [ ] Moins de mémoire au premier build (6,5 Go aujourd'hui).
+- [ ] An image of 2 to 3 GB to start from (4.7 GB today), for example without the text and trees of crates from crates.io.
+- [ ] Less memory for the first build (6.5 GB today).
 
-**Fini quand** une grande app se construit sur un portable de 16 Go sans y penser.
+**Done when** a large app builds on a 16 GB laptop without a second thought.
 
-### 6. À froid
+### 6. Cold builds
 
-- [ ] Typer et générer le code sur plusieurs fils. C'est un pari : cela touche au cœur du compilateur.
+- [ ] Type-check and generate code on several threads. This is a bet: it touches the heart of the compiler.
 
-**Fini quand** un build à froid prend moins de 60 s (93 à 104 s aujourd'hui).
+**Done when** a cold build takes less than 60 s (93 to 104 s today).
 
-### 7. Autres machines
+### 7. Other machines
 
-- [ ] Mac Apple Silicon. C'est l'autre pari : il faut un générateur de code ARM entier.
-- [ ] Lancer ftlr directement sous Windows. Les obstacles sont listés dans [docs/windows.md](docs/windows.md#running-ftlr-on-windows).
+- [ ] Apple Silicon. This is the other bet: it takes a whole ARM code generator.
+- [ ] Run ftlr directly on Windows. What is in the way is listed in [docs/windows.md](docs/windows.md#running-ftlr-on-windows).
 
-**Fini quand** les mêmes tests passent sur chaque plateforme.
+**Done when** the same tests pass on each platform.
 
-## Pourquoi cet ordre
+## Why this order
 
-- Un compilateur rapide qui se trompe une fois est abandonné : la confiance passe avant la vitesse.
-- Sans numéros de ligne, on revient à rustc au premier bug difficile. Un build à froid, lui, est rare.
+- A fast compiler that is wrong once is abandoned: trust comes before speed.
+- Without line numbers, people go back to rustc at the first hard bug. A cold build, on the other hand, is rare.
 
-## En continu
+## All along
 
-- **Documentation** : corriger [docs/README-ftlr.md](docs/README-ftlr.md), qui décrit encore ftlr sans vérification des emprunts ni avertissements.
-  Ajouter un README en anglais.
-- **Taille des fichiers** : un plafond de lignes que la CI fait respecter. Le plus gros en a 4 300.
-- **Vitesse** : une mesure à chaque PR, pour qu'un ralentissement se voie.
-- **Lien avec [ftlr](https://github.com/netrondev/ftlr)** : lui proposer les corrections générales.
+- **Documentation**: correct [docs/README-ftlr.md](docs/README-ftlr.md), which still describes ftlr without borrow checking or warnings.
+- **File size**: a limit on lines that CI enforces. The largest file has 4,300.
+- **Speed**: a measurement in each PR, so that a slowdown is seen.
+- **Ties with [ftlr](https://github.com/netrondev/ftlr)**: offer it the fixes that are of general use.
 
-## Hors du sujet
+## Out of scope
 
-- Les builds de production : LLVM optimise mieux, et rustc reste la référence.
-- Toutes les règles de clippy : les 587 présentes suffisent, d'autres s'ajoutent quand elles manquent à l'usage.
+- Production builds: LLVM optimizes better, and rustc stays the reference.
+- All clippy rules: the 587 present are enough, others are added when they are missed in use.

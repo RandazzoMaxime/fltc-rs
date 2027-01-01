@@ -6,7 +6,7 @@
     tools/ecosystem.py report DIR... [--markdown FILE] [--complete]
     tools/ecosystem.py accept DIR... [--allow-worse REASON]
 
-`cargo-ftlr` and `rustc` are taken from PATH. Lots are numbered from 1. See tools/ecosystem/README.md.
+`cargo-ftlr` and `rustc` are taken from PATH. Shards are numbered from 1. See tools/ecosystem/README.md.
 """
 import argparse
 import os
@@ -38,7 +38,7 @@ def toolchain():
 
 def select(args, projects):
     if unknown := set(getattr(args, "names", [])) - {p["name"] for p in projects}:
-        sys.exit(f"projets inconnus : {', '.join(sorted(unknown))}")
+        sys.exit(f"unknown projects: {', '.join(sorted(unknown))}")
     if getattr(args, "names", []):
         projects = [p for p in projects if p["name"] in args.names]
     return shard(projects, args.shard) if args.shard else projects
@@ -51,7 +51,7 @@ def run(args):
     # Cargo would put a project into a workspace or configuration of a directory above it.
     for parent in work.parents:
         if (parent / "Cargo.toml").exists():
-            sys.exit(f"--work {work} est sous un projet Cargo ({parent}) : choisir un autre dossier")
+            sys.exit(f"--work {work} is below a Cargo project ({parent}): choose another directory")
     subprocess.run(["cargo", "ftlr", "--help"], check=True, capture_output=True)
     tools, broken = toolchain(), 0
     for i, config in enumerate(projects, 1):
@@ -59,7 +59,7 @@ def run(args):
         result = Project(config, work, out, tools).go(args.keep)
         broken += "infrastructure" in result
         passed, judged = report.score({config["name"]: result})
-        print(f"  {config['name']}: {passed}/{judged} en {result['seconds']:.0f} s", flush=True)
+        print(f"  {config['name']}: {passed}/{judged} in {result['seconds']:.0f} s", flush=True)
     return 2 if broken else 0
 
 
@@ -80,10 +80,10 @@ def main():
     r = sub.add_parser("report")
     r.add_argument("folders", nargs="+")
     r.add_argument("--markdown")
-    r.add_argument("--complete", action="store_true", help="échouer si un projet de la liste manque")
+    r.add_argument("--complete", action="store_true", help="fail if a project of the list is missing")
     r = sub.add_parser("accept")
     r.add_argument("folders", nargs="+")
-    r.add_argument("--allow-worse", metavar="RAISON")
+    r.add_argument("--allow-worse", metavar="REASON")
     args = p.parse_args()
     try:
         if args.command == "list":
@@ -94,10 +94,10 @@ def main():
             return run(args)
         results = report.load_results(args.folders)
         if not results:
-            sys.exit("aucun résultat trouvé")
+            sys.exit("no result found")
         if args.command == "accept":
             write_json(EXPECTED, report.accept(results, expected(), args.allow_worse))
-            print(f"{EXPECTED} mis à jour")
+            print(f"{EXPECTED} updated")
             return 0
         text = report.markdown(results, expected())
         if args.markdown:
@@ -105,7 +105,7 @@ def main():
         print(text)
         missing = {x["name"] for x in load_projects()} - set(results)
         if args.complete and missing:
-            print(f"projets sans résultat : {', '.join(sorted(missing))}", file=sys.stderr)
+            print(f"projects without a result: {', '.join(sorted(missing))}", file=sys.stderr)
             return 1
         return 1 if report.compare(results, expected())[0] else 0
     except ValueError as e:

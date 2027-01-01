@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Mesure les constructions d'une app avec rustc et ftlr : à froid, puis après une modification.
+"""Measures builds of an app with rustc and ftlr: cold, then after a change.
 
-    bench/app.py --app DOSSIER --cible DOSSIER --quoi rustc|ftlr [--check] [--froid] [--tours N] [--release] \\
-        [--modif NOM FICHIER "pub fn nom("]... -- ARGUMENTS DE CARGO
+    bench/app.py --app DIR --target DIR --with rustc|ftlr [--check] [--cold] [--rounds N] [--release] \\
+        [--change NAME FILE "pub fn name("]... -- ARGUMENTS OF CARGO
 
-`--modif` nomme une fonction par son fichier dans l'app et le début de sa ligne. Chaque modification change ce que
-fait le corps de cette fonction, puis le fichier est remis tel quel.
+`--change` names a function by its file in the app and the start of its line. Each change is one of what the body of
+this function does; the file is then put back as it was.
 """
 import argparse
 import json
@@ -18,10 +18,10 @@ import time
 
 
 def build(a, extra=()):
-    cmd = ["cargo"] + (["ftlr"] if a.quoi == "ftlr" else []) + (["check"] if a.check else ["build"]) + a.cargo + list(extra) + (["--release"] if a.release else [])
-    env = dict(os.environ, CARGO_TARGET_DIR=a.cible)
-    if a.quoi == "ftlr":
-        env["FTLR_WAIT"] = "1" if a.attendre else "0"
+    cmd = ["cargo"] + (["ftlr"] if a.with_ == "ftlr" else []) + (["check"] if a.check else ["build"]) + a.cargo + list(extra) + (["--release"] if a.release else [])
+    env = dict(os.environ, CARGO_TARGET_DIR=a.target)
+    if a.with_ == "ftlr":
+        env["FTLR_WAIT"] = "1" if a.wait else "0"
     before = os.times()
     start = time.monotonic()
     r = subprocess.run(cmd, cwd=a.app, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -29,42 +29,42 @@ def build(a, extra=()):
     after = os.times()
     if r.returncode:
         sys.exit(r.stdout[-6000:])
-    # Le temps annoncé par cargo exclut l'écriture de l'image, faite pendant que l'utilisateur continue.
+    # The time that cargo tells leaves out writing the image, which is done while the user goes on.
     said = re.findall(r"target\(s\) in (?:(\d+)m )?([\d.]+)s", r.stdout)
     cargo = float(said[-1][0] or 0) * 60 + float(said[-1][1]) if said else wall
     cpu = after.children_user + after.children_system - before.children_user - before.children_system
-    return {"mur": round(wall, 2), "cargo": cargo, "cpu": round(cpu, 1)}
+    return {"wall": round(wall, 2), "cargo": cargo, "cpu": round(cpu, 1)}
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--app", required=True)
-    p.add_argument("--cible", required=True)
-    p.add_argument("--quoi", choices=["rustc", "ftlr"], required=True)
-    p.add_argument("--check", action="store_true", help="vérifie sans compiler : cargo check ou cargo ftlr check")
-    p.add_argument("--froid", action="store_true", help="efface la cible et mesure de zéro")
+    p.add_argument("--target", required=True)
+    p.add_argument("--with", dest="with_", choices=["rustc", "ftlr"], required=True)
+    p.add_argument("--check", action="store_true", help="check without compiling: cargo check or cargo ftlr check")
+    p.add_argument("--cold", action="store_true", help="delete the target directory and measure from nothing")
     p.add_argument("--release", action="store_true")
-    p.add_argument("--attendre", action="store_true", help="ftlr : attendre que l'image soit écrite entre deux tours")
-    p.add_argument("--tours", type=int, default=3)
-    p.add_argument("--modif", nargs=3, action="append", default=[], metavar=("NOM", "FICHIER", "DEBUT"))
-    p.add_argument("cargo", nargs="*", help="après `--` : ce que cargo doit construire, comme -p app --bin app")
+    p.add_argument("--wait", action="store_true", help="ftlr: wait between rounds until the image is written")
+    p.add_argument("--rounds", type=int, default=3)
+    p.add_argument("--change", nargs=3, action="append", default=[], metavar=("NAME", "FILE", "START"))
+    p.add_argument("cargo", nargs="*", help="after `--`: what cargo is to build, such as -p app --bin app")
     a = p.parse_args()
     out = {}
-    if a.froid:
-        shutil.rmtree(a.cible, ignore_errors=True)
-        out["à froid"] = [build(a)]
+    if a.cold:
+        shutil.rmtree(a.target, ignore_errors=True)
+        out["cold"] = [build(a)]
         print(json.dumps(out, ensure_ascii=False), flush=True)
     build(a)
-    out["sans changement"] = [build(a)]
-    for name, file, line in a.modif if a.tours else []:
+    out["no change"] = [build(a)]
+    for name, file, line in a.change if a.rounds else []:
         path = os.path.join(a.app, file)
         with open(path) as f:
             text = f.read()
         head = re.search(re.escape(line) + r".*\{$", text, re.M) or re.search(re.escape(line), text)
-        assert head, f"{file} : {line} introuvable"
+        assert head, f"{file}: {line} not found"
         try:
             out[name] = []
-            for k in range(a.tours):
+            for k in range(a.rounds):
                 n = time.time_ns() % 1000003
                 with open(path, "w") as f:
                     f.write(text[: head.end()] + f" if std::process::id() == {n + 10_000_000 + k} {{ std::process::abort() }}" + text[head.end() :])

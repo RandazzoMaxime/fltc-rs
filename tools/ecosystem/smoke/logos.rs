@@ -16,7 +16,7 @@ enum Token {
 }
 
 fn main() {
-    for t in Token::lexer("let x = 12 + lettre + 99999999999999999999 ?") {
+    for t in Token::lexer("let x = 12 + letter + 99999999999999999999 ?") {
         println!("{t:?}");
     }
 }

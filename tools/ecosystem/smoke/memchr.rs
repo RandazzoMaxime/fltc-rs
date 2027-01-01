@@ -1,5 +1,5 @@
 fn main() {
-    let text = "le compilateur compile le compilateur".repeat(40);
+    let text = "the compiler compiles the compiler".repeat(40);
     let t = text.as_bytes();
     println!("{:?}", memchr::memchr(b'p', t));
     println!("{}", memchr::memchr_iter(b'e', t).count());
