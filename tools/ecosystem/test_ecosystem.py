@@ -128,12 +128,17 @@ class SecondTry(unittest.TestCase):
             project.attempt("build")
             return project.result["levels"]["build"]
 
-    def test_a_failure_by_chance_passes_and_is_reported(self):
+    def test_a_failure_by_chance_is_a_fault_but_no_regression(self):
         got = self.attempt("fail", "pass")
-        self.assertEqual(got, {"verdict": "pass", "flaky": "boum"})
+        self.assertEqual(got, {"verdict": "flaky", "error": "boum"})
         entry = result("a", build="pass")
         entry["levels"]["build"] = got
-        self.assertIn("- a `build` : boum", report.markdown({"a": entry}, {}))
+        self.assertEqual(report.score({"a": entry}), (0, 1))
+        self.assertIn("`boum`", report.markdown({"a": entry}, {}))
+        expected = {"projects": {"a": {"rev": "r", "levels": {"build": "pass"}}}}
+        regressions, progress, warnings = report.compare({"a": entry}, expected)
+        self.assertEqual((regressions, progress, len(warnings)), ([], [], 1))
+        self.assertEqual(report.accept({"a": entry}, expected)["projects"]["a"]["levels"], {"build": "pass"})
 
     def test_a_failure_twice_stays_one(self):
         self.assertEqual(self.attempt("fail", "fail")["verdict"], "fail")

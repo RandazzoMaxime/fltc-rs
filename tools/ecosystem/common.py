@@ -9,6 +9,8 @@ EXPECTED = HERE / "expected.json"
 SCHEMA = 1
 LEVELS = ("check", "build", "smoke", "test", "edit")
 PASS, FAIL, SKIP, REFERENCE = "pass", "fail", "skip", "reference_fail"
+# Failed, and then passed from nothing: a fault all the same, but not one to stop others for.
+FLAKY = "flaky"
 WEIGHTS = {"small": 1, "medium": 3, "large": 8}
 KEYS = {"name", "repo", "rev", "size", "packages", "features", "no_default_features", "targets",
         "skip", "smoke", "edit", "timeout", "env", "note", "submodules"}

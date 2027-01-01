@@ -2,10 +2,10 @@
 import datetime
 from pathlib import Path
 
-from common import FAIL, LEVELS, PASS, REFERENCE, SCHEMA, SKIP, load_json
+from common import FAIL, FLAKY, LEVELS, PASS, REFERENCE, SCHEMA, SKIP, load_json
 from errors import signature
 
-ICONS = {PASS: "✅", FAIL: "❌", SKIP: "–", REFERENCE: "⊘", None: " "}
+ICONS = {PASS: "✅", FAIL: "❌", FLAKY: "🎲", SKIP: "–", REFERENCE: "⊘", None: " "}
 
 
 def load_results(folders):
@@ -25,7 +25,7 @@ def verdicts(result):
 
 
 def score(results):
-    all = [v for r in results.values() for v in verdicts(r).values() if v in (PASS, FAIL)]
+    all = [v for r in results.values() for v in verdicts(r).values() if v in (PASS, FAIL, FLAKY)]
     return all.count(PASS), len(all)
 
 
@@ -51,7 +51,7 @@ def group_failures(results):
     groups = {}
     for name, result in results.items():
         for level, v in result["levels"].items():
-            if v["verdict"] != FAIL:
+            if v["verdict"] not in (FAIL, FLAKY):
                 continue
             error = v.get("error", "?")
             # The prefix says where it happened, not what is wrong.
@@ -78,12 +78,12 @@ def markdown(results, expected):
         lines += [f"## Progrès ({len(progress)})", "", "À enregistrer avec `tools/ecosystem.py accept`.", ""]
         lines += [f"- {p} `{level}`" for p, level, _, _ in progress] + [""]
     if warnings:
-        lines += ["## Réussites attendues qui ne sont plus jugées", ""]
-        lines += [f"- {p} `{level}` : {results[p]['levels'][level].get('reason', now)}"
+        lines += ["## Réussites attendues, devenues incertaines", ""]
+        lines += [f"- {p} `{level}` : {results[p]['levels'][level].get('reason') or results[p]['levels'][level].get('error', now)}"
                   for p, level, _, now in warnings] + [""]
     if absent := sorted(set(expected.get("projects", {})) - set(results)):
         lines += [f"Projets attendus sans résultat : {', '.join(absent)}.", ""]
-    lines += ["## Projets", "", "✅ réussi, ❌ échoué, – sauté, ⊘ la référence rustc échoue.", "",
+    lines += ["## Projets", "", "✅ réussi, ❌ échoué, 🎲 échoué puis réussi en repartant de zéro, – sauté, ⊘ la référence rustc échoue.", "",
               "| Projet | " + " | ".join(LEVELS) + " | tests |", "|---|" + ":-:|" * len(LEVELS) + "--:|"]
     for name, r in results.items():
         v, t = verdicts(r), r.get("tests") or {}
@@ -99,9 +99,6 @@ def markdown(results, expected):
             lines += [f"### {i}. {len(g['projects'])} projet(s) : `{key.replace('`', '')}`", "", names, "",
                       f"Exemple ({first}) : {g['example']}", "",
                       f"Journal : `{detail.get('log', '?')}`. Rejouer : `{detail.get('replay', '?')}`", ""]
-    if flaky := [(n, level, v["flaky"]) for n, r in results.items() for level, v in r["levels"].items() if "flaky" in v]:
-        lines += ["", "## Réussis au second essai seulement", "", "Ils comptent comme réussis, mais c'est une faute à corriger.", ""]
-        lines += [f"- {n} `{level}` : {e}" for n, level, e in flaky]
     unstable = [(n, t) for n, r in results.items() for t in (r.get("tests") or {}).get("unstable", [])]
     if unstable:
         lines += ["", "## Tests instables, non comptés", ""] + [f"- {n} : {t}" for n, t in unstable[:50]]
@@ -134,7 +131,7 @@ def accept(results, expected, worse_reason=None, today=None):
         for level, now in verdicts(result).items():
             before = levels.get(level)
             # Progress and first measures are kept, a step back only with a reason.
-            if before is None or now == PASS or (before != PASS and now == FAIL):
+            if before is None or now == PASS or (before != PASS and now in (FAIL, FLAKY)):
                 levels[level] = now
             elif before == PASS and worse_reason:
                 levels[level] = now

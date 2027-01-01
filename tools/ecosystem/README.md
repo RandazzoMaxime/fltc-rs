@@ -29,8 +29,9 @@ Cinq niveaux par projet, indépendants :
 | `edit` | après une modification d'un corps de fonction, puis après retour en arrière : même résultat |
 
 Score = niveaux réussis / niveaux jugés. `–` (sauté) et `⊘` (rustc échoue aussi) ne comptent pas. Un test qui change de verdict au second
-passage est noté instable et ne compte pas. Un niveau qui échoue est rejoué une fois, depuis zéro pour ftlr : s'il passe, il compte comme
-réussi et le rapport le liste à part, car la faute reste à corriger. Les temps et la mémoire sont indicatifs : machine partagée, un seul passage.
+passage est noté instable et ne compte pas. Un niveau qui échoue est rejoué une fois, depuis zéro pour ftlr : s'il passe alors, il est
+noté 🎲. C'est une faute de ftlr, groupée avec les autres : elle ne compte pas comme réussie, mais n'est pas une
+régression. Les temps et la mémoire sont indicatifs : machine partagée, un seul passage.
 
 `report` compare à [expected.json](expected.json) et sort avec le code 1 sur une **régression** (un niveau attendu réussi qui échoue).
 `--complete` échoue aussi s'il manque des projets. Les progrès s'enregistrent par :

@@ -8,7 +8,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from common import FAIL, HERE, LEVELS, PASS, REFERENCE, SCHEMA, SKIP, write_json
+from common import FAIL, FLAKY, HERE, LEVELS, PASS, REFERENCE, SCHEMA, SKIP, write_json
 from errors import first_error, parse_tests, read_log
 from proc import clean_env, kill_sessions, run
 
@@ -253,7 +253,9 @@ class Project:
         if not differ:
             if done.stopped:
                 return self.failure("test", done, "test-ftlr.log", command)
-            return self.judge("test", PASS, **({"flaky": flaky} if flaky else {}))
+            if flaky:
+                return self.judge("test", FLAKY, error=flaky, log=f"logs/{self.name}/test-ftlr.log", replay=self.replay(command))
+            return self.judge("test", PASS)
         log = read_log(self.logs / "test-ftlr.log")
         if not got:
             return self.failure("test", done, "test-ftlr.log", command, "compilation des tests : ")
@@ -326,7 +328,7 @@ class Project:
         self.judge("edit", PASS)
 
     def attempt(self, level):
-        """Judges a level; a failure gets a second try from nothing, so that chance is no regression."""
+        """Judges a level; a failure gets a second try from nothing, which tells chance from a regression."""
         getattr(self, level)()
         first = self.result["levels"][level]
         if level == "test" or first["verdict"] != FAIL:
@@ -334,7 +336,7 @@ class Project:
         shutil.rmtree(self.target / "ftlr", ignore_errors=True)
         getattr(self, level)()
         if self.result["levels"][level]["verdict"] == PASS:
-            self.result["levels"][level]["flaky"] = first["error"]
+            self.result["levels"][level] = {**first, "verdict": FLAKY}
 
     def go(self, keep):
         start = time.monotonic()
