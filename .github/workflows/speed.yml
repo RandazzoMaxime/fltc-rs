@@ -2,6 +2,7 @@
 name: Speed
 on:
   pull_request:
+    branches-ignore: [main]
     paths: ["crates/**", "runtime/**", "Cargo.lock", "Cargo.toml"]
 permissions:
   contents: read
