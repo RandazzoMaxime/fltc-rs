@@ -1,0 +1,17 @@
+# Starts nightly.yml on `staging` every morning. A schedule by itself only runs on the default branch.
+name: Daily
+on:
+  schedule:
+    # Not at the full hour, when GitHub is busiest.
+    - cron: "7 4 * * *"
+      timezone: Europe/Paris
+permissions:
+  actions: write
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run nightly.yml --ref staging -f tell=true

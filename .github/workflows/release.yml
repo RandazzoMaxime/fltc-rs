@@ -1,36 +1,32 @@
-# A tag `v1.2.3` makes a draft of a release once everything passes; a person publishes it. By hand it is a rehearsal:
-# all but the draft.
+# From `staging` to `main`: a pull request has to pass everything, `ready` stands for the whole in the rules of the branch.
+# Once it is merged, the same runs again and the version of Cargo.toml is published. By hand it is a rehearsal.
 name: Release
 on:
+  pull_request:
+    branches: [main]
   push:
-    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   version:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
+      - if: github.event_name == 'pull_request' && (github.head_ref != 'staging' || github.event.pull_request.head.repo.full_name != github.repository)
+        run: echo "only staging goes to main; make this pull request one to staging" >&2; exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
       - id: version
-        run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "the tag $GITHUB_REF_NAME is not v$version of Cargo.toml" >&2; exit 1; }
-            git merge-base --is-ancestor HEAD origin/main || { echo "the tag is not on main" >&2; exit 1; }
-          fi
-  ci:
-    needs: version
-    uses: ./.github/workflows/ci.yml
-  nightly:
+        run: tools/ci/version.sh >> "$GITHUB_OUTPUT"
+  checks:
     needs: version
     uses: ./.github/workflows/nightly.yml
     permissions:
@@ -81,9 +77,17 @@ jobs:
           (cd release && sha256sum -c SHA256SUMS)
           tar xzf release/*.tar.gz --strip-components 1 -C "$HOME/.cargo/bin" --wildcards '*/cargo-ftlr' '*/ftlr'
           tools/ci/hello.sh
-  draft:
-    if: github.ref_type == 'tag'
-    needs: [version, ci, nightly, package, install]
+  ready:
+    if: always()
+    needs: [version, checks, package, install]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: echo "$RESULTS" | jq -e 'all(.[]; .result == "success")'
+  publish:
+    if: github.event_name == 'push'
+    needs: [version, ready]
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -102,4 +106,5 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+          TAG: v${{ needs.version.outputs.version }}
+        run: gh release create "$TAG" release/* --target "$GITHUB_SHA" --generate-notes --title "$TAG"

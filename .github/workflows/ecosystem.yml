@@ -10,6 +10,7 @@ on:
   workflow_call:
   pull_request:
     types: [labeled, synchronize]
+    branches-ignore: [main]
 permissions:
   contents: read
 concurrency:
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   projects:
     name: projects ${{ matrix.shard }}
-    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ecosystem')
+    if: github.event_name != 'pull_request' || github.base_ref == 'main' || contains(github.event.pull_request.labels.*.name, 'ecosystem')
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:

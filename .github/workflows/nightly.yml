@@ -1,13 +1,18 @@
-# The long checks, and an issue that says what got worse.
+# All checks, the long ones too. daily.yml runs it on `staging`, and release.yml before a version is published.
 name: Nightly
 on:
-  schedule:
-    - cron: "17 2 * * *"
   workflow_dispatch:
+    inputs:
+      tell:
+        description: Open or add to an issue if something fails
+        type: boolean
+        default: false
   workflow_call:
 permissions:
   contents: read
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
   ecosystem:
     uses: ./.github/workflows/ecosystem.yml
   # Random changes, built in place and from nothing. The seeds are others every night.
@@ -43,8 +48,8 @@ jobs:
             echo "::endgroup::"
           done
   tell:
-    needs: [ecosystem, changes]
-    if: always() && github.event_name == 'schedule' && contains(needs.*.result, 'failure')
+    needs: [ci, ecosystem, changes]
+    if: always() && inputs.tell && contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -53,10 +58,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CI: ${{ needs.ci.result }}
           ECOSYSTEM: ${{ needs.ecosystem.result }}
           CHANGES: ${{ needs.changes.result }}
         run: |
-          text="Commit ${GITHUB_SHA:0:7}: open source projects \`$ECOSYSTEM\`, random changes \`$CHANGES\`. Details: $RUN"
+          text="Commit ${GITHUB_SHA:0:7} of \`$GITHUB_REF_NAME\`: CI \`$CI\`, open source projects \`$ECOSYSTEM\`, random changes \`$CHANGES\`. Details: $RUN"
           gh label create nightly --color B60205 --description "Nightly checks fail" 2>/dev/null || true
           open=$(gh issue list --label nightly --state open --limit 1 --json number --jq '.[0].number // empty')
           if [ -n "$open" ]; then gh issue comment "$open" --body "$text"; else gh issue create --title "Nightly checks fail" --label nightly --body "$text"; fi

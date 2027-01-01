@@ -1,9 +1,9 @@
-# What every change has to pass. `all` stands for the whole in the rules of the branch.
+# What every change has to pass on its way to `staging`. `all` stands for the whole in the rules of the branch.
 name: CI
 on:
-  push:
-    branches: [main]
   pull_request:
+    # release.yml runs it there.
+    branches-ignore: [main]
   workflow_call:
 permissions:
   contents: read

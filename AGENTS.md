@@ -3,9 +3,13 @@
 A Rust compiler without LLVM, called through `cargo ftlr`. What it does: [README.md](README.md). What comes next: [ROADMAP.md](ROADMAP.md).
 How it works: [docs/how-it-works.md](docs/how-it-works.md). The checks: [docs/ci.md](docs/ci.md).
 
+## Branches
+
+Start from `staging`, and make each PR one to `staging`. `main` is what is published: only `staging` goes there, and each merge makes a release.
+
 ## The loop
 
-1. **Choose**: the last nightly run gives a score and the failures grouped by cause (Actions tab, `Nightly` workflow). Take the cause that
+1. **Choose**: the last run of the morning on `staging` gives a score and the failures grouped by cause (Actions tab, `Nightly` workflow). Take the cause that
    touches the most projects. A wrong program comes before a refusal, a refusal before slowness.
 2. **Reproduce** it locally: `python3 tools/ecosystem.py run NAME`, then reduce it to the smallest program that shows the fault.
 3. **Write the test first**: a program in `tests/programs/src/bin/`, which `cargo test` compares with rustc. See it fail.
@@ -21,7 +25,8 @@ How it works: [docs/how-it-works.md](docs/how-it-works.md). The checks: [docs/ci
   exception without its reason. Ask the maintainer for a step back that is wanted.
 - Making a program wrong, or hiding an error, to go faster: in the slightest doubt, a build after a change does everything again.
 - Recognizing a project by its name in the compiler.
-- Merging your own work, pushing to `main`, creating a version tag.
+- Merging your own work, pushing to `main` or `staging`, opening a PR to `main`, raising the version, unless the maintainer asked
+  for it.
 
 ## Public repository
 
