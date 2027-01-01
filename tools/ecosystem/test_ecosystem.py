@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import report  # noqa: E402
 from common import load_projects, shard, write_json  # noqa: E402
 from errors import first_error, parse_tests, signature  # noqa: E402
+from levels import Project  # noqa: E402
 from proc import clean_env, run  # noqa: E402
 
 
@@ -111,6 +112,31 @@ class Errors(unittest.TestCase):
         self.assertEqual(got["a src/lib.rs::two - should panic"], "FAILED")
         self.assertEqual(got["a src/lib.rs::three"], "ignored")
         self.assertEqual(got["t tests/t.rs::[exécutable]"], "FAILED")
+
+
+class SecondTry(unittest.TestCase):
+    def attempt(self, *verdicts):
+        with tempfile.TemporaryDirectory() as d:
+            project = Project({"name": "p", "repo": "r", "rev": "a" * 40}, Path(d), Path(d), {})
+            todo = iter(verdicts)
+
+            def build():
+                verdict = next(todo)
+                project.judge("build", verdict, **({"error": "boum"} if verdict == "fail" else {}))
+
+            project.build = build
+            project.attempt("build")
+            return project.result["levels"]["build"]
+
+    def test_a_failure_by_chance_passes_and_is_reported(self):
+        got = self.attempt("fail", "pass")
+        self.assertEqual(got, {"verdict": "pass", "flaky": "boum"})
+        entry = result("a", build="pass")
+        entry["levels"]["build"] = got
+        self.assertIn("- a `build` : boum", report.markdown({"a": entry}, {}))
+
+    def test_a_failure_twice_stays_one(self):
+        self.assertEqual(self.attempt("fail", "fail")["verdict"], "fail")
 
 
 class Safety(unittest.TestCase):

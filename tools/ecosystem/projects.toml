@@ -125,12 +125,12 @@ name = "syn"
 repo = "https://github.com/dtolnay/syn"
 rev = "0b8f36e14fad6126c9ae96b24eb3bcc5eb9f3609"  # 3.0.15
 size = "medium"
-features = ["full", "extra-traits"]
-targets = ["--lib", "--test", "test_expr", "--test", "test_item", "--test", "test_ty", "--test", "test_generics"]
-note = "les autres tests de syn téléchargent les sources de rustc"
+# `test` : exigé par la caisse de test que le paquet a en dépendance de développement.
+features = ["full", "extra-traits", "test"]
+targets = ["--lib", "--test", "test_attribute", "--test", "test_derive_input", "--test", "test_generics", "--test", "test_grouping", "--test", "test_ident", "--test", "test_lit", "--test", "test_meta", "--test", "test_parse_buffer", "--test", "test_parse_quote", "--test", "test_parse_stream", "--test", "test_pat", "--test", "test_path", "--test", "test_punctuated", "--test", "test_receiver", "--test", "test_shebang", "--test", "test_size", "--test", "test_stmt", "--test", "test_token_trees", "--test", "test_ty", "--test", "test_visibility"]
+note = "les autres tests de syn demandent un compilateur nightly ou les crates privées de rustc"
 smoke = { file = "syn.rs", runs = [[]] }
 edit = { file = "src/lib.rs", after = "pub fn parse_file(mut content: &str)", insert = "let _ = core::hint::black_box(0xec0u32);" }
-packages = ["syn"]
 
 [[project]]
 name = "regex"
