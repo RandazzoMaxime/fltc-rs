@@ -274,7 +274,10 @@ fn kept_builds_for_windows() {
         std::fs::write(&made, std::fs::read_to_string(&made).unwrap().replace(" two", " own")).unwrap();
         text = text.replacen("println!(\"table ", "println!(\"tables ", 1);
         write("src/main.rs", &text);
+        // What it says now is not what rustc's does, which has a file of its own.
+        let last = elsewhere().map(|to| to.join(triple).join("kept").join(format!("{:02}", kept.get())));
         let (_, said) = build();
+        last.iter().for_each(|f| ["exe", "txt"].iter().for_each(|e| _ = std::fs::remove_file(f.with_extension(e))));
         assert!(!without_cargo(&said), "{triple}: {} changed, and cargo was not asked:\n{said}", made.display());
         // With a runner only cargo knows how to start the program.
         if triple.contains("windows") && elsewhere().is_none() {

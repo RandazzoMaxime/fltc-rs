@@ -21,10 +21,10 @@ def first_error(text):
 
 def reach(crate):
     """The last step that works, and what stopped the next one."""
-    last = "nothing"
+    last, env = "nothing", {**os.environ, "CARGO_TERM_COLOR": "never"}
     for step, command in STEPS.items():
         try:
-            r = subprocess.run(["cargo", *command, "--release", "-p", crate], cwd=ROOT, capture_output=True, text=True, errors="replace", timeout=1500)
+            r = subprocess.run(["cargo", *command, "--release", "-p", crate], cwd=ROOT, capture_output=True, text=True, errors="replace", timeout=1500, env=env)
         except subprocess.TimeoutExpired:
             return last, f"{step}: no end after 25 minutes"
         if r.returncode:
