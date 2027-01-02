@@ -885,6 +885,12 @@ fn ftlr(note: &Note, out: &Path, make: Make, fresh: bool) -> Option<Built> {
         drop(turn);
         return ftlr(note, out, make, true);
     }
+    if !r.status.success() && !fresh && from.is_some() && String::from_utf8_lossy(&r.stderr).contains("/image-") {
+        // That of another program, which may remove it at any time: what was loaded stays, but not its objects.
+        note_time(format_args!("   the image to go on from is gone"));
+        drop(turn);
+        return ftlr(note, out, make, true);
+    }
     crate::tell::messages(&String::from_utf8_lossy(&r.stderr));
     if !r.status.success() {
         // A signal, or a panic.
