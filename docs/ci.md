@@ -69,7 +69,8 @@ write access and without the right to change settings.
 1. On `staging`, a PR raises `version` in `Cargo.toml` and `Cargo.lock` (`cargo update --workspace` does the second). A version that is already
    published is refused.
 2. Open a PR from `staging` to `main`. `Release` runs everything, except for the publication; `ready` stands for the whole.
-3. Merge it with a merge commit. Everything runs once more on `main`, then the tag and the release are made.
+3. Merge it with a merge commit. On `main` the package is made and installed once more, then the tag and the release are made. The checks
+   run again only if the files are not exactly those that passed in the PR.
 
 If GitHub had no Mac to give, `ready` fails: run the failed jobs again. The same holds after the merge; until then nothing is published.
 
