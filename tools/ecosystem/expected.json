@@ -558,7 +558,7 @@
   "ripgrep": {
    "rev": "669cb4c755db20b26c3af3d923c042ae224c7496",
    "levels": {
-    "build": "pass",
+    "build": "fail",
     "check": "pass",
     "smoke": "pass",
     "test": "pass",
