@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install 1.101 --profile minimal --target x86_64-pc-windows-gnu && rustup default 1.101
       - if: matrix.target != 'host'
-        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends mingw-w64 wine wine64 && sudo ln -sf /usr/lib/wine/wineserver64 /usr/local/bin/wineserver
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends gcc-mingw-w64-x86-64 wine wine64 && sudo ln -sf /usr/lib/wine/wineserver64 /usr/local/bin/wineserver
       - run: cargo build --release --locked --bins -p cargo-ftlr
       - run: |
           options=(--steps 40 --rustc 10)
