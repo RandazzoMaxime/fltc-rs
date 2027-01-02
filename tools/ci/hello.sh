@@ -2,7 +2,9 @@
 # What people do first: a new package with a derive macro, built and run with an installed `cargo ftlr`, then changed.
 set -euo pipefail
 dir=$(mktemp -d)
-trap 'rm -rf "$dir"' EXIT
+# ftlr may still write in the background what the next build starts from.
+clean() { for _ in {1..50}; do rm -rf "$dir" 2> /dev/null && return; sleep 0.2; done; echo "$dir stays" >&2; }
+trap clean EXIT
 cd "$dir"
 cargo init --quiet --name hello
 cargo add --quiet serde --features derive

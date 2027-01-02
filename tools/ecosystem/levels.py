@@ -8,13 +8,20 @@ import subprocess
 import time
 from pathlib import Path
 
-from common import FAIL, FLAKY, HERE, LEVELS, PASS, REFERENCE, SCHEMA, SKIP, write_json
+from common import FAIL, FLAKY, LEVELS, LIST, PASS, REFERENCE, SCHEMA, SKIP, write_json
 from errors import first_error, parse_tests, read_log
 from proc import clean_env, kill_sessions, run
 
 PROJECT_LIMIT = 2700
 COMMAND_LIMIT = 900
 MARKER = 'eprintln!("eco-edit");'
+ICD_FOLDERS = ("/usr/share/vulkan/icd.d", "/usr/local/share/vulkan/icd.d", "/etc/vulkan/icd.d")
+NO_GPU = "no software GPU: lavapipe is not installed (package mesa-vulkan-drivers)"
+
+
+def find_lavapipe(folders=ICD_FOLDERS):
+    """The Vulkan driver of Mesa that renders on the processor, if it is installed."""
+    return next((str(p) for folder in folders for p in sorted(Path(folder).glob("lvp_icd*.json"))), None)
 
 
 class Project:
@@ -26,6 +33,7 @@ class Project:
         self.logs = out / "logs" / self.name
         self.result_path = out / "results" / f"{self.name}.json"
         self.toolchain = toolchain
+        self.lavapipe = find_lavapipe() if config.get("gpu") else None
         self.sessions = set()
         self.deadline = 0
         self.result = {"schema": SCHEMA, "kind": "ecosystem-result", "name": self.name,
@@ -41,6 +49,9 @@ class Project:
                  "CARGO_PROFILE_DEV_DEBUG": "0", "CARGO_PROFILE_TEST_DEBUG": "0",
                  "RUSTUP_HOME": os.environ.get("RUSTUP_HOME", str(Path.home() / ".rustup")),
                  "RUSTUP_TOOLCHAIN": self.toolchain["name"]}
+        # Always the software GPU, also where there is a real one: the same pixels everywhere.
+        if self.lavapipe:
+            extra.update({"VK_DRIVER_FILES": self.lavapipe, "VK_ICD_FILENAMES": self.lavapipe})
         extra.update(self.config.get("env", {}))
         return clean_env(os.environ, extra)
 
@@ -98,7 +109,7 @@ class Project:
         if self.config.get("submodules"):
             if self.run(["git", "submodule", "update", "--init", "--recursive", "--depth", "1"], "submodules.log").code:
                 return "submodules: " + first_error(read_log(self.logs / "submodules.log"))[0]
-        lock = HERE / "locks" / f"{self.name}.lock"
+        lock = LIST / "locks" / f"{self.name}.lock"
         if lock.exists():
             shutil.copy(lock, self.src / "Cargo.lock")
         elif not (self.src / "Cargo.lock").exists():
@@ -107,7 +118,7 @@ class Project:
             package = self.src / self.config["smoke"].get("dir", "")
             to = package / "examples" / "eco_smoke.rs"
             to.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(HERE / "smoke" / file, to)
+            shutil.copy(LIST / "smoke" / file, to)
             manifest = (package / "Cargo.toml").read_text(encoding="utf-8")
             if re.search(r"^autoexamples\s*=\s*false", manifest, re.MULTILINE):
                 (package / "Cargo.toml").write_text(manifest + '\n[[example]]\nname = "eco_smoke"\n', encoding="utf-8")
@@ -183,6 +194,8 @@ class Project:
     def smoke(self):
         if "smoke" not in self.config:
             return self.judge("smoke", SKIP, "no program to run")
+        if self.config.get("gpu") and not self.lavapipe:
+            return self.judge("smoke", SKIP, NO_GPU)
         done, program, command = self.probe_build(False, "smoke-build-rustc.log")
         if done.code:
             return self.judge("smoke", REFERENCE, first_error(read_log(self.logs / "smoke-build-rustc.log"))[0])
@@ -270,6 +283,8 @@ class Project:
         edit = self.config.get("edit")
         if not edit:
             return self.judge("edit", SKIP, "no change described")
+        if self.config.get("gpu") and "smoke" in self.config and not self.lavapipe:
+            return self.judge("edit", SKIP, NO_GPU)
         path = self.src / edit["file"]
         old = path.read_text(encoding="utf-8") if path.exists() else ""
         if old.count(edit["after"]) != 1:

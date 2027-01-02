@@ -34,6 +34,11 @@ fn ar() -> OsString {
     std::env::var_os("FTLR_AR").unwrap_or_else(|| "ar".into())
 }
 
+/// Ours may be chosen already, by a cargo above this one that perhaps has another home: it would start itself for ever.
+fn real(chosen: Option<OsString>, kept: Option<OsString>, ours: &Path, other: &str) -> OsString {
+    chosen.filter(|v| Path::new(v).file_name() != ours.file_name()).or(kept).unwrap_or_else(|| other.into())
+}
+
 /// Gives the build scripts that cargo runs our names, and returns the variables that this has set.
 /// Does nothing if the user chose a compiler in a way that this would not see.
 pub fn give(cargo: &mut Command, links: bool) -> Vec<&'static str> {
@@ -58,9 +63,7 @@ pub fn give(cargo: &mut Command, links: bool) -> Vec<&'static str> {
         Some(at)
     };
     let (Some(()), Some(our_cc), Some(our_ar)) = (std::fs::create_dir_all(&dir).ok(), link("ftlr-cc"), link("ftlr-ar")) else { return vec![] };
-    // Ours may be there already, from a cargo above this one.
-    let real =
-        |name: &str, kept: &str, ours: &Path, other: &str| var(name).filter(|v| Path::new(v) != ours).or_else(|| var(kept)).unwrap_or_else(|| other.into());
+    let real = |name: &str, kept: &str, ours: &Path, other: &str| real(var(name), var(kept), ours, other);
     cargo.env("FTLR_CC", real("CC", "FTLR_CC", &our_cc, "cc")).env("FTLR_AR", real("AR", "FTLR_AR", &our_ar, "ar"));
     cargo.env("CC", our_cc).env("AR", our_ar);
     if !links {
@@ -445,4 +448,20 @@ pub fn wait_all<'a>(args: impl Iterator<Item = &'a str>) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cargo_above_this_one_does_not_make_it_call_itself() {
+        let (os, ours) = (|s: &str| Some(OsString::from(s)), Path::new("/home/1/ftlr-cc"));
+        assert_eq!(real(None, None, ours, "cc"), "cc");
+        assert_eq!(real(os("clang"), None, ours, "cc"), "clang");
+        for above in ["/home/1/ftlr-cc", "/home/2/ftlr-cc"] {
+            assert_eq!(real(os(above), os("clang"), ours, "cc"), "clang");
+            assert_eq!(real(os(above), None, ours, "cc"), "cc");
+        }
+    }
 }

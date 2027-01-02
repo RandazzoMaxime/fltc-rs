@@ -429,3 +429,265 @@ packages = ["naga"]
 features = ["naga/wgsl-in", "naga/wgsl-out"]
 smoke = { file = "naga.rs", runs = [[]], dir = "naga", package = "naga" }
 edit = { file = "naga/src/front/wgsl/mod.rs", after = "pub fn parse_str(source: &str)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "wgpu"
+repo = "https://github.com/gfx-rs/wgpu"
+rev = "c1581b33f57e9fa48a2fa9dcaa2f7d367abd4951"  # v31.0.1
+size = "large"
+gpu = true
+packages = ["wgpu-types"]
+smoke = { file = "wgpu.rs", runs = [[]], package = "wgpu", dir = "wgpu" }
+# No `edit` and no kept builds: with them the project takes more than 4 GB of disk.
+env = { FTLR_KEPT = "0" }
+
+[[project]]
+name = "vello"
+repo = "https://github.com/linebender/vello"
+rev = "628e75b681b5b5710432fe6b474c252807ec7c19"  # v0.12.1
+size = "large"
+gpu = true
+packages = ["vello_gpu", "vello_common"]
+smoke = { file = "vello.rs", runs = [[]], package = "vello_gpu", dir = "vello_gpu" }
+edit = { file = "vello_gpu/src/scene.rs", after = "pub fn fill_path(&mut self, path: &BezPath)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "ash"
+repo = "https://github.com/ash-rs/ash"
+rev = "b724b78dac8d83879ed7a1aad2b91bb9f2beb5cf"  # 0.38.0
+size = "medium"
+gpu = true
+packages = ["ash"]
+smoke = { file = "ash.rs", runs = [[]], package = "ash", dir = "ash" }
+edit = { file = "ash/src/device.rs", after = "pub unsafe fn cmd_fill_buffer(", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "gpu-allocator"
+repo = "https://github.com/Traverse-Research/gpu-allocator"
+rev = "3d4466e3331c43d1f85b937b775427b07d7a32fe"  # 0.28.0
+size = "medium"
+gpu = true
+smoke = { file = "gpu-allocator.rs", runs = [[]] }
+edit = { file = "src/vulkan/mod.rs", after = "pub fn allocate(&mut self, desc: &AllocationCreateDesc", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "rspirv"
+repo = "https://github.com/gfx-rs/rspirv"
+rev = "8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4"  # rspirv-0.13.0
+size = "medium"
+packages = ["rspirv"]
+smoke = { file = "rspirv.rs", runs = [[]], package = "rspirv", dir = "rspirv" }
+edit = { file = "rspirv/binary/parser.rs", after = "pub fn parse_words", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "encase"
+repo = "https://github.com/teoxoy/encase"
+rev = "6e665772056879ec51533c74bf97e9f5b7cb49f1"  # v0.13.0
+size = "small"
+smoke = { file = "encase.rs", runs = [[]] }
+edit = { file = "src/core/buffers.rs", after = "impl<B: BufferMut> StorageBuffer<B> {\n    pub fn write<T>", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "lyon"
+repo = "https://github.com/nical/lyon"
+rev = "e889d5657faf463999f826a3260f91276394fb20"  # 1.0.0
+size = "medium"
+packages = ["lyon", "lyon_tessellation", "lyon_path", "lyon_geom"]
+smoke = { file = "lyon.rs", runs = [[]], package = "lyon", dir = "crates/lyon" }
+edit = { file = "crates/tessellation/src/fill.rs", after = "pub fn tessellate_path", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "egui"
+repo = "https://github.com/emilk/egui"
+rev = "4c9460b644b27168d16fdadf646f4390aab2250f"  # 0.38.1
+size = "large"
+packages = ["egui", "epaint", "emath", "ecolor"]
+smoke = { file = "egui.rs", runs = [[]], package = "egui", dir = "crates/egui" }
+# No `edit` and no kept builds: with them the project takes more than 4 GB of disk.
+env = { FTLR_KEPT = "0" }
+# Only the tests of the libraries: with all of them the project takes more than 4 GB of disk.
+targets = ["--lib"]
+
+[[project]]
+name = "glam"
+repo = "https://github.com/bitshifter/glam-rs"
+rev = "d902673a966c181f5422b6e9b8ee3acf4f722fef"  # 0.34.4
+size = "medium"
+smoke = { file = "glam.rs", runs = [[]] }
+edit = { file = "src/f32/scalar/vec4.rs", after = "pub fn dot(self", insert = "let _ = core::hint::black_box(0xec0u32);" }
+submodules = true
+# Only the tests of the library: with all of them the project takes more than 4 GB of disk.
+targets = ["--lib"]
+
+[[project]]
+name = "euclid"
+repo = "https://github.com/servo/euclid"
+rev = "656bf45539746c2c96e3046b5998a8611501f6a3"  # v0.22.7
+size = "small"
+smoke = { file = "euclid.rs", runs = [[]] }
+edit = { file = "src/transform2d.rs", after = "pub fn transform_point(&self", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "wide"
+repo = "https://github.com/Lokathor/wide"
+rev = "af1f0e869cbd7873695a5ce91ad4f136c412c108"  # v1.8.0
+size = "medium"
+smoke = { file = "wide.rs", runs = [[]] }
+edit = { file = "src/f32x8_backend.rs", after = "pub(crate) fn reduce_add_backend(self) -> f32", insert = "let _ = core::hint::black_box(0xec0u32);" }
+# Only the tests of the libraries: with all of them the project takes more than 4 GB of disk.
+targets = ["--lib"]
+
+[[project]]
+name = "parry"
+repo = "https://github.com/dimforge/parry"
+rev = "3383f51cbbe9af70565427e7a66c605e1557c1fc"  # v0.31.1
+size = "large"
+packages = ["parry3d"]
+smoke = { file = "parry.rs", runs = [[]], package = "parry3d", dir = "crates/parry3d" }
+edit = { file = "src/query/distance/distance.rs", after = "pub fn distance(", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "ultraviolet"
+repo = "https://github.com/fu5ha/ultraviolet"
+rev = "da30e84ecf312308a431d35fa2ae147f82f528a4"  # v0.10.0
+size = "small"
+smoke = { file = "ultraviolet.rs", runs = [[]] }
+# The crate denies warnings, also outside tests, where one of its traits has no use.
+env = { RUSTFLAGS = "--cap-lints=warn" }
+edit = { file = "src/mat.rs", after = "pub fn extract_rotation(", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "geo"
+repo = "https://github.com/georust/geo"
+rev = "ffe3733647fb6f4362b3abfc96611d21982d82a8"  # geo-0.34.0
+size = "large"
+packages = ["geo"]
+smoke = { file = "geo.rs", runs = [[]], package = "geo", dir = "geo" }
+edit = { file = "geo/src/algorithm/simplify.rs", after = "fn rdp<T, I: Iterator<Item = Coord<T>>, const INITIAL_MIN: usize>(", insert = "let _ = core::hint::black_box(0xec0u32);" }
+# Only the tests of the libraries: with all of them the project takes more than 4 GB of disk.
+targets = ["--lib"]
+
+[[project]]
+name = "rstar"
+repo = "https://github.com/georust/rstar"
+rev = "940b2b5d37557a2597e0e29462c5ccee12bd6050"  # default branch
+size = "small"
+packages = ["rstar"]
+smoke = { file = "rstar.rs", runs = [[]], package = "rstar", dir = "rstar" }
+edit = { file = "rstar/src/rtree.rs", after = "pub fn nearest_neighbor(&self", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "geojson"
+repo = "https://github.com/georust/geojson"
+rev = "f6eafedf98f385b2be77c3ba3f18b258ea7db00b"  # v1.0.0
+size = "small"
+smoke = { file = "geojson.rs", runs = [[]] }
+edit = { file = "src/geojson.rs", after = "fn from_str", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "las"
+repo = "https://github.com/gadomski/las-rs"
+rev = "2b2fd08f096375dc4acc53e5c31da6c4e8ca9b7d"  # v0.11.3
+size = "medium"
+smoke = { file = "las.rs", runs = [[]] }
+edit = { file = "src/writer/mod.rs", after = "pub fn write_point(&mut self, point: Point)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "h3o"
+repo = "https://github.com/HydroniumLabs/h3o"
+rev = "797cb97c94c44ab90f531a5b78519d6398a5846b"  # v0.12.0
+size = "medium"
+smoke = { file = "h3o.rs", runs = [[]] }
+edit = { file = "src/index/cell.rs", after = "pub fn grid_disk<", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "diesel"
+repo = "https://github.com/diesel-rs/diesel"
+rev = "2010fbd64a768bab9fb01882c35f59e5abc1d855"  # v2.4.1
+size = "large"
+packages = ["diesel"]
+features = ["sqlite"]
+smoke = { file = "diesel.rs", runs = [[]], package = "diesel", dir = "diesel" }
+edit = { file = "diesel/src/sqlite/connection/mod.rs", after = "fn establish(database_url: &str)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+# ftlr takes far more than its time on this one: a shorter limit keeps a shard short.
+targets = ["--lib"]
+timeout = 300
+
+[[project]]
+name = "pyo3"
+repo = "https://github.com/PyO3/pyo3"
+rev = "f168538672f2c32e32f7c1b702a502ee92de1edf"  # v0.30.1
+size = "large"
+packages = ["pyo3"]
+features = ["auto-initialize", "macros"]
+smoke = { file = "pyo3.rs", runs = [[]] }
+edit = { file = "src/marker.rs", after = "pub fn attach<F, R>(f: F)", insert = "let _ = core::hint::black_box(0xec0u32);" }
+# Only the tests of the library: with all of them the project takes more than 4 GB of disk.
+targets = ["--lib"]
+
+[[project]]
+name = "rkyv"
+repo = "https://github.com/rkyv/rkyv"
+rev = "8db673416b5489f39793e654145ceb938d652c84"  # 0.8.18
+size = "large"
+packages = ["rkyv"]
+smoke = { file = "rkyv.rs", runs = [[]], package = "rkyv", dir = "rkyv" }
+edit = { file = "rkyv/src/api/high/mod.rs", after = "pub fn to_bytes<E>", insert = "let _ = core::hint::black_box(0xec0u32);" }
+# The crate denies warnings, and this compiler has new ones.
+env = { RUSTFLAGS = "--cap-lints=warn" }
+
+[[project]]
+name = "bumpalo"
+repo = "https://github.com/fitzgen/bumpalo"
+rev = "9b301879f9c53ea2403d474187668fc1a46f3a1c"  # v3.20.4
+size = "small"
+features = ["collections"]
+smoke = { file = "bumpalo.rs", runs = [[]] }
+edit = { file = "src/lib.rs", after = "pub fn alloc_str", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "dashmap"
+repo = "https://github.com/xacrimon/dashmap"
+rev = "9b8e85286c6a013bbfb90ba985a3222f59d097fa"  # v6.2.2
+size = "small"
+smoke = { file = "dashmap.rs", runs = [[]] }
+edit = { file = "src/lib.rs", after = "fn _entry", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "mimalloc"
+repo = "https://github.com/purpleprotocol/mimalloc_rust"
+rev = "abcd2be6171e89190f8087fcaccf001d8bd5bc96"  # v0.1.52
+size = "small"
+features = ["extended"]
+submodules = true
+smoke = { file = "mimalloc.rs", runs = [[]] }
+edit = { file = "src/extended.rs", after = "pub fn version", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "zlib-rs"
+repo = "https://github.com/trifectatechfoundation/zlib-rs"
+rev = "ead6f425b038de4a274cc51efafa9a968c5cc6cd"  # v0.6.10
+size = "medium"
+packages = ["zlib-rs"]
+smoke = { file = "zlib-rs.rs", runs = [[]], package = "zlib-rs", dir = "zlib-rs" }
+edit = { file = "zlib-rs/src/deflate.rs", after = "pub fn compress_slice<", insert = "let _ = core::hint::black_box(0xec0u32);" }
+
+[[project]]
+name = "ring"
+repo = "https://github.com/briansmith/ring"
+rev = "9487a8c68742fb339487dfb79d123624a4942e2c"  # default branch
+size = "large"
+smoke = { file = "ring.rs", runs = [[]] }
+edit = { file = "src/digest/mod.rs", after = "pub fn digest(algorithm", insert = "let _ = core::hint::black_box(0xec0u32);" }
+# Only the tests of the library: with all of them the project takes more than 4 GB of disk.
+targets = ["--lib"]
+
+[[project]]
+name = "postcard"
+repo = "https://github.com/jamesmunns/postcard"
+rev = "f02e1047fb7fcab023000aa63ffca06fea44836e"  # postcard/v1.2.0
+size = "small"
+packages = ["postcard"]
+features = ["use-std"]
+smoke = { file = "postcard.rs", runs = [[]], package = "postcard", dir = "source/postcard" }
+edit = { file = "source/postcard/src/ser/mod.rs", after = "pub fn to_slice<", insert = "let _ = core::hint::black_box(0xec0u32);" }

@@ -10,7 +10,8 @@ RECORDS=$1
 WORK=$PWD/target/pgo-profile
 HOST=x86_64-unknown-linux-gnu
 PROFDATA=$(rustc --print sysroot)/lib/rustlib/$HOST/bin/llvm-profdata
-LIBRARY=${FTLR_LIBRARY:-$HOME/.cache/ftlr/0.1.0/library}
+VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+LIBRARY=${FTLR_LIBRARY:-$HOME/.cache/ftlr/$VERSION/library}
 mkdir -p "$WORK"
 find "$WORK" -name '*.profraw' -delete
 

@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install 1.101 --profile minimal --target "$TARGET" && rustup default 1.101
       - if: inputs.target == 'x86_64-pc-windows-gnu'
-        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends mingw-w64
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends gcc-mingw-w64-x86-64
       - if: inputs.target == 'x86_64-pc-windows-msvc'
         env:
           XWIN_ACCEPT_LICENSE: "1"

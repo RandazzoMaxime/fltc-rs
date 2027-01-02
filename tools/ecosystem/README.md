@@ -5,7 +5,7 @@
 ## Running it
 
 `cargo-ftlr` (up to date), `cargo` and `rustc` come from `PATH`. Linux x86-64, Python 3.11, `git`, a C compiler and the libraries that the
-projects ask for.
+projects ask for. On Ubuntu: `mesa-vulkan-drivers libvulkan1 python3-dev libsqlite3-dev perl`.
 
     tools/ecosystem.py list                          # the projects
     tools/ecosystem.py run ripgrep                   # one project; without a name, all of them
@@ -57,6 +57,8 @@ An entry in [projects.toml](projects.toml):
 - `name`, `repo`, `rev` (complete SHA, the tag in a comment), `size` (`small`, `medium`, `large`, to balance the shards);
 - where needed `packages`, `features`, `no_default_features`, `targets` (`["--tests"]` by default), `env`, `timeout`, `submodules`;
 - `skip = [{ test = "pattern", reason = "why" }]`: network, time of day, root rights, trybuild. Never because ftlr fails;
+- `gpu = true` for a project that computes or draws on a GPU. Its commands only see lavapipe, the software GPU of Mesa
+  (`mesa-vulkan-drivers`). Without it, `smoke` and `edit` are skipped, never passed;
 - `smoke`: `{ bin = "x", runs = [["--version"]] }`, or `{ file = "x.rs", runs = [[]] }` for a library (the file in `smoke/` becomes an
   example of the package; `package` and `dir` name a member of a workspace);
 - `edit = { file = "...", after = "signature", insert = "..." }`: the line is added at the start of the body that follows the marker, which is
@@ -65,6 +67,17 @@ An entry in [projects.toml](projects.toml):
 
 If the repository has no `Cargo.lock`, fix one in `locks/NAME.lock` (`cargo generate-lockfile`). Then `run NAME`: no level should be `⊘`, and
 `accept` writes its state down.
+
+## Your own list
+
+With `ECO_LIST=DIR`, all commands use the list in `DIR` instead of this one: `projects.toml`, and where needed `locks/`, `smoke/` and
+`expected.json`, which `accept` writes there. So you can hold ftlr against your own projects, public or not, without a word about them in
+this repository:
+
+    ECO_LIST=~/my-list tools/ecosystem.py run --out ~/my-list/out
+
+`repo` can be the path of a local clone. Results name your projects and quote their errors: keep `--out` outside this repository, and do
+not paste a report of private code into an issue.
 
 ## Safety
 

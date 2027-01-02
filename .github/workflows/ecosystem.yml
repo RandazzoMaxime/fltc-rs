@@ -25,19 +25,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: rustup toolchain install 1.101 --profile minimal && rustup default 1.101
       - run: cargo install --locked --path crates/cargo-ftlr
+      # A GPU in software, and what some projects link with.
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y mesa-vulkan-drivers libvulkan1 python3-dev libsqlite3-dev
+          ls /usr/share/vulkan/icd.d/lvp_icd*.json
       - env:
           PROJECTS: ${{ inputs.projects }}
-          SHARD: ${{ matrix.shard }}
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: |
           read -ra names <<< "$PROJECTS"
-          python3 tools/ecosystem.py run "${names[@]}" --shard "$SHARD/8" --out results
+          python3 tools/ecosystem.py run "${names[@]}" --shard "$SHARD" --out results
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
