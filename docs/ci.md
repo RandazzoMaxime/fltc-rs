@@ -81,6 +81,8 @@ The package is optimized with a profile of its own work, and comes with its lice
 
 To be done once, by the owner:
 
+- Settings → Actions → Policies: a policy for the workflow `.github/workflows/guard.yml` that allows the event `pull_request_target`. GitHub
+  blocks this event in public repositories since December 2026, and `Guard` ends as `startup_failure`. Do this before `guard` is required;
 - *Settings → Rules*, one rule per branch, each with its target branch:
   - `staging`: require a PR, and the checks `all` and `guard`, with branches up to date before merging;
   - `main`: require a PR, and the check `ready`; allow merge commits only.
