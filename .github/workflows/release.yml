@@ -1,5 +1,6 @@
 # From `staging` to `main`: a pull request has to pass everything, `ready` stands for the whole in the rules of the branch.
-# Once it is merged, the same runs again and the version of Cargo.toml is published. By hand it is a rehearsal.
+# Once it is merged, the package is made and installed again, and the version of Cargo.toml is published. The checks run again
+# only if the files are not those that passed them. By hand it is a rehearsal.
 name: Release
 on:
   pull_request:
@@ -15,8 +16,12 @@ concurrency:
 jobs:
   version:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     outputs:
       version: ${{ steps.version.outputs.version }}
+      checked: ${{ steps.checked.outputs.checked }}
     steps:
       - if: github.event_name == 'pull_request' && (github.head_ref != 'staging' || github.event.pull_request.head.repo.full_name != github.repository)
         run: echo "only staging goes to main; make this pull request one to staging" >&2; exit 1
@@ -26,8 +31,14 @@ jobs:
           fetch-depth: 0
       - id: version
         run: tools/ci/version.sh >> "$GITHUB_OUTPUT"
+      - id: checked
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/ci/checked.sh | tee -a "$GITHUB_OUTPUT"
   checks:
     needs: version
+    if: needs.version.outputs.checked != 'true'
     uses: ./.github/workflows/nightly.yml
     permissions:
       contents: read
@@ -84,9 +95,12 @@ jobs:
     steps:
       - env:
           RESULTS: ${{ toJSON(needs) }}
-        run: echo "$RESULTS" | jq -e 'all(.[]; .result == "success")'
+        run: |
+          echo "$RESULTS" | jq -e '(.version.outputs.checked == "true") as $checked
+            | to_entries | all(.value.result == "success" or ($checked and .key == "checks" and .value.result == "skipped"))'
   publish:
-    if: github.event_name == 'push'
+    # Without `!cancelled()`, GitHub skips this when `checks` was.
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.ready.result == 'success' }}
     needs: [version, ready]
     runs-on: ubuntu-latest
     environment: release
